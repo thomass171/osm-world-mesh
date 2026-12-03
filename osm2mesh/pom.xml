@@ -62,12 +62,14 @@
             <!-- don't impose the impl to runtime -->
             <scope>provided</scope>
         </dependency>
+        <!-- 3.12.26: Logging impl only for tests. Was slf4j-log4j12(reload4j), which conflicts with logback of
+        Spring Boot in module 'services' when IDEA runs tests of both modules with a combined classpath.
+        Version like in Spring Boot of module 'services'. -->
         <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-log4j12</artifactId>
-            <!-- don't impose the impl to runtime -->
-            <scope>provided</scope>
-            <version>2.0.17</version>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>1.4.14</version>
+            <scope>test</scope>
         </dependency>
 
         <dependency>
@@ -216,6 +218,16 @@
         </testResources>
         <!-- "surefire", "source" and "jar"(for tests.jar) come from parent-->
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <configuration>
+                    <!-- logging config of osm2mesh tests shouldn't override that of modules using the tests.jar -->
+                    <excludes>
+                        <exclude>logback-test.xml</exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
