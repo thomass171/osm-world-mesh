@@ -9,9 +9,15 @@ import de.yard.threed.osm2scenery.modules.common.WayModule;
 import de.yard.threed.osm2scenery.polygon20.MeshPolygon;
 import de.yard.threed.osm2scenery.polygon20.MeshPolygonType;
 import de.yard.threed.osm2scenery.util.SvgWriter;
+import de.yard.threed.osm2world.MapData;
 import de.yard.threed.osm2world.MapWay;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 import static de.yard.threed.TestUtil.validateMeshPolygon;
 import static de.yard.threed.osm2mesh.DesdorfExpectations.*;
@@ -132,15 +138,30 @@ public abstract class AbstractWayModuleTest extends DefaultMockingSceneryTest {
     }
 
     /**
-     * K41 bridge 23245301 over the A61 (from 'Desdorf/bridge-K41-A61.xml').
+     * All orders of adding the ways of the K41 bridge: north K41 23245302, bridge 23245301, south K41 182152619.
      */
-    @Test
-    public void testBridge23245301InDesdorf() throws Exception {
+    static Stream<List<Long>> bridge23245301InvolvedWays() {
+        return Stream.of(
+                List.of(23245302L, 23245301L, 182152619L),
+                List.of(23245302L, 182152619L, 23245301L),
+                List.of(23245301L, 23245302L, 182152619L),
+                List.of(23245301L, 182152619L, 23245302L),
+                List.of(182152619L, 23245302L, 23245301L),
+                List.of(182152619L, 23245301L, 23245302L));
+    }
 
-        MapWay bridgeWay = desdorfTestData.findMapWay(MeshTestData.DESDORF_BRIDGE_K41_A61, 23245301);
-        MapWay southK41Way = desdorfTestData.findMapWay(MeshTestData.DESDORF_BRIDGE_K41_A61, 182152619);
+    /**
+     * K41 bridge 23245301 over the A61 (from 'Desdorf/bridge-K41-A61.xml') with the K41 ways at both ends.
+     * The order of adding the ways shouldn't affect the result.
+     */
+    @ParameterizedTest(name = "way order {0}")
+    @MethodSource("bridge23245301InvolvedWays")
+    public void testBridge23245301InDesdorf(List<Long> involvedWays) throws Exception {
 
-        wayModule.applyTo(bridgeWay, desdorfTestData.getMapData(MeshTestData.DESDORF_BRIDGE_K41_A61));
+        MapData mapData = desdorfTestData.getMapData(MeshTestData.DESDORF_BRIDGE_K41_A61);
+        for (long wayOsmId : involvedWays) {
+            wayModule.applyTo(mapData.findMapWay(wayOsmId), mapData);
+        }
 
         // The bridge has only two nodes. At both a K41 way connects (182152619 at the start, 23245302 at the end).
         for (long nodeOsmId : new long[]{251517908, 251517909}) {
@@ -149,7 +170,6 @@ public abstract class AbstractWayModuleTest extends DefaultMockingSceneryTest {
             assertEquals(MeshPolygonType.BRIDGE_CONNECTOR, connector.getType(), "connector type " + nodeOsmId);
         }
 
-        wayModule.applyTo(southK41Way, desdorfTestData.getMapData(MeshTestData.DESDORF_BRIDGE_K41_A61));
         MeshPolygon southConnector = desdorfTestData.meshServiceFacade.getConnector(251517908);
         validateMeshPolygon(expectedConnector251517908, southConnector);
 
