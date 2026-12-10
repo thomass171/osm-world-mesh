@@ -50,9 +50,12 @@ public interface MeshServiceFacade {
     MeshFailure addFailure(String meshName, String message, String sourceref, GeoPolygon polygon, String svg);
 
     /**
-     * Returns null if not found
+     * There might be more than one polygon for a osmid, e.g.
+     * when a area is split. So we return a list.
+     *
+     * Returns empty list if not found
      */
-    /*MeshWayConnector*/ MeshPolygon getConnector(long osmNodeId);
+    /*MeshWayConnector*/ List<? extends MeshPolygon> getPolygons(long osmNodeId);
 
     /**
      * The most generic use case

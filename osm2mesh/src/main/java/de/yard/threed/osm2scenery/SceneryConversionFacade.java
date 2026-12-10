@@ -202,6 +202,8 @@ public class SceneryConversionFacade {
     public Results createRepresentations(GridCellBounds targetBounds, SceneryProjection mapProjection)
             throws IOException, BoundingBoxSizeException, MeshInconsistencyException {
 
+        Util.nomore();
+        /*8.12.26 whole block commented
         Configuration compositeConfiguration = Config.getCurrentConfiguration();
         init(compositeConfiguration);
 
@@ -213,9 +215,9 @@ public class SceneryConversionFacade {
                     throw new BoundingBoxSizeException(bound);
                 }
             }
-        }*/
+        }* /
 
-        /* create map data from OSM data */
+        /* create map data from OSM data * /
         Phase.updatePhase(Phase.MAP_DATA);
 
         //in constrctor now: mapProjection = mapProjectionFactory.make();
@@ -260,7 +262,7 @@ public class SceneryConversionFacade {
         if (targetBounds != null) {
             moduleManager.sceneryMesh.setBackgroundMesh(targetBounds);
         }
-        SceneryMesh sceneryMesh=  SceneryCreator.buildSceneryObjects(mapData,targetBounds,worldModules);*/
+        SceneryMesh sceneryMesh=  SceneryCreator.buildSceneryObjects(mapData,targetBounds,worldModules);* /
         SceneryMesh sceneryMesh = new SceneryMesh();
         if (targetBounds != null) {
             sceneryMesh.setBackgroundMesh(targetBounds);
@@ -434,7 +436,7 @@ public class SceneryConversionFacade {
 
         if (srtmDir != null) {
             eleData = new SRTMData(new File(srtmDir), mapProjection);
-        }*/
+        }* /
 
         ElevationMap.drop();
         ElevationProvider elevationProvider = null;
@@ -457,9 +459,9 @@ public class SceneryConversionFacade {
                         elevationProvider = new FixedElevationProvider(defaultelevation);
                         //elevationProvider = ElevationCache.buildInstance(new ElevationProxy());
                     }
-                }*/
+                }* /
                 ElevationMap.init(elevationProvider, (GridCellBounds) targetBounds, mapProjection);
-                //fixElevationGroups(mapData, /*eleData*/elevationProvider, compositeConfiguration);
+                //fixElevationGroups(mapData, /*eleData* /elevationProvider, compositeConfiguration);
                 //later sceneryMesh.fixElevationGroups(elevationProvider);
             } catch (Exception e) {
                 e.printStackTrace();
@@ -481,12 +483,15 @@ public class SceneryConversionFacade {
         /* create terrain */
         //updatePhase(Phase.TERRAIN); //TODO this phase may be obsolete
 
-        /* supply results to targets and caller */
+        /* supply results to targets and caller * /
         //updatePhase(Phase.FINISHED);
 
 
-        return new Results(mapProjection, mapData, null/*eleData*/, sceneryMesh);
+        return new Results(mapProjection, mapData, null/*eleData* /, sceneryMesh);
 
+        END of commented block
+         */
+        return null;
     }
 
     private void processCycle(SceneryMesh sceneryMesh, SceneryObject.Cycle cycle) throws MeshInconsistencyException {

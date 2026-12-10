@@ -7,9 +7,7 @@ import de.yard.threed.osm2graph.osm.JtsUtil;
 import de.yard.threed.osm2scenery.SceneryContext;
 import de.yard.threed.osm2scenery.elevation.ElevationMap;
 import de.yard.threed.osm2scenery.modules.common.BridgeOrTunnel;
-import de.yard.threed.osm2scenery.polygon20.MeshInconsistencyException;
-import de.yard.threed.osm2scenery.polygon20.MeshLine;
-import de.yard.threed.osm2scenery.polygon20.MeshPolygonOld;
+import de.yard.threed.osm2scenery.polygon20.*;
 import de.yard.threed.osm2scenery.scenery.BridgeGap;
 import de.yard.threed.osm2scenery.scenery.BridgeSideRamp;
 import de.yard.threed.osm2scenery.scenery.LandClass;
@@ -18,6 +16,7 @@ import de.yard.threed.osm2scenery.scenery.ScenerySupplementAreaObject;
 import de.yard.threed.osm2scenery.scenery.SceneryWayConnector;
 import de.yard.threed.osm2scenery.scenery.SceneryWayObject;
 import de.yard.threed.osm2scenery.scenery.TerrainMesh;
+import de.yard.threed.osm2scenery.scenery.components.ProjectedMeshAdapter;
 import de.yard.threed.osm2scenery.util.CoordinatePair;
 import de.yard.threed.osm2scenery.util.TagMap;
 import de.yard.threed.osm2world.*;
@@ -39,7 +38,6 @@ import static de.yard.threed.osm2world.WorldModuleGeometryUtil.filterWorldObject
 /**
  * A bridge. No longer a module (27.5.19: bridges are built during way(road) processing).
  * See BridgeOrTunnel.
- *
  */
 @Slf4j
 public class Bridge extends BridgeOrTunnel
@@ -116,7 +114,12 @@ public class Bridge extends BridgeOrTunnel
     /**
      * 18.11.26 depends on bridge type
      */
-    public void createSupplements() {
+    public static void createSupplements(MapWay mapWay, ProjectedMeshAdapter meshAdapter) {
+
+        if (meshAdapter != null) {
+            //MeshPolygon p = meshAdapter.meshService.getPolygons(mapWay.getOsmId()).get(0);
+            //MeshPolygonHelper.getLeftLineOfWay(p);
+        }
         //bridge heads need clipped ways
         // Ramp. The polygon of the approach road isType primary, so exists.
         /*18.11.26 SceneryWayObject wayAtNode = getConnectedRoad(getStartNode());

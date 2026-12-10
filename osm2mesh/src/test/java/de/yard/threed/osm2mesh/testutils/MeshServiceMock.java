@@ -11,6 +11,7 @@ import de.yard.threed.osm2scenery.scenery.TerrainMesh;
 import de.yard.threed.osm2world.MapWaySegmentAtConnector;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -107,15 +108,15 @@ public class MeshServiceMock implements MeshServiceFacade {
     }
 
     @Override
-    public MeshPolygon getConnector(long osmNodeId) {
+    public List<? extends MeshPolygon> getPolygons(long osmNodeId) {
         for (MeshPolygon p : polygons) {
             //if (p instanceof MeshWayConnector meshWayConnector) {
             if (p.getOsmId() == osmNodeId) {
-                return p;
+                return List.of(p);
             }
             // }
         }
-        return null;
+        return Collections.emptyList();
     }
 
     @Override

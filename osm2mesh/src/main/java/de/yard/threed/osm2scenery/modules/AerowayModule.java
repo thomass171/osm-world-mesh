@@ -155,12 +155,11 @@ public class AerowayModule extends SceneryModule {
     }
 
     @Override
-    public List<ScenerySupplementAreaObject> createSupplements(List<SceneryObject> objects) {
+    public /*List<ScenerySupplementAreaObject>*/void  createSupplements(MapWay mapway) {
         List<ScenerySupplementAreaObject> supplements = new ArrayList<>();
         //Die Taxiwayarea wird unabhaengig vom OSM Apron gehandhabt. Obwohl die sicher overlappen.
-        createAreaWithoutTaxiwaysAndRunways(supplements);
-
-        return supplements;
+        /*8.12.26 createAreaWithoutTaxiwaysAndRunways(supplements);
+        return supplements;*/
     }
 
     /**

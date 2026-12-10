@@ -412,14 +412,10 @@ public class MeshService /*1.4.26 implements MeshServiceFacade, see below */ {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public MeshPolygon/*Connector*/ getConnector(long osmNodeId) {
+    public List<? extends MeshPolygon> getPolygons(long osmNodeId) {
         // TODO also find by type CONNECTOR
-        List<PersistedMeshPolygon> ps = meshPolygonRepository.findByOsmId(osmNodeId);
-        if (ps.isEmpty()) {
-            return null;
-        }
-        PersistedMeshPolygon persistedMeshPolygon = ps.get(0);
-        return persistedMeshPolygon;
+        List<? extends MeshPolygon> ps = meshPolygonRepository.findByOsmId(osmNodeId);
+        return ps;
     }
 
     /**
@@ -513,8 +509,8 @@ public class MeshService /*1.4.26 implements MeshServiceFacade, see below */ {
             }
 
             @Override
-            public MeshPolygon/*WayConnector*/ getConnector(long osmNodeId) {
-                return ms.getConnector(osmNodeId);
+            public List<? extends MeshPolygon> getPolygons(long osmNodeId) {
+                return ms.getPolygons(osmNodeId);
             }
 
             @Override

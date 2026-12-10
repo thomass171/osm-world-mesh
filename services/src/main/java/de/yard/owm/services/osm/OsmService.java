@@ -24,6 +24,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -66,9 +68,11 @@ public class OsmService {
      * Renamed from createRepresentations() to populateMesh()
      * Passing a single (optional) osmwayid restricts processing to that OSM way. Used by tests and
      * by the frontend to retry a single failed way.
+     * No transaction here. The TX boundary is in the lower MeshService.
      *
      * @throws SceneryConversionFacade.BoundingBoxSizeException for oversized bounding boxes
      */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public OsmService.Results populateMesh(String meshName, MapData mapData, Long osmwayid)
             throws IOException, SceneryConversionFacade.BoundingBoxSizeException, MeshInconsistencyException {
 
@@ -205,6 +209,7 @@ public class OsmService {
      * Apply defined modules to the map data and create scenery objects.
      * A non-null osmwayid restricts processing to that single OSM way.
      *
+     * No transaction here. The TX boundary is in the lower MeshService.
      * @return
      */
     private Results processMapData(List<SceneryModule> worldModules, MapData mapData, String meshName, Long osmwayid, MeshServiceFacade meshService) throws MeshInconsistencyException {
@@ -220,6 +225,8 @@ public class OsmService {
                 // main exception handling. If one way fails, just add it as failure and continue with the next way.
                 try {
                     results.processCounter += module.applyTo(mapWay, mapData) ? 1:0;
+
+                    module.createSupplements(mapWay);
                 } catch (MeshInconsistencyException e) {
                     SvgWriter svgWriter = new SvgWriter();
                     // loading full mesh here might be too much load for big meshes. But we want the full mesh to see the context of the invalid polygon.

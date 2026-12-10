@@ -226,8 +226,8 @@ public class HighwayModule extends WayModule {
         }
     }
 
-    @Override
-    public List<ScenerySupplementAreaObject> createSupplements(List<SceneryObject> objects) {
+    /*8.12.26 only needed in WayModule? @Override
+    public /*List<ScenerySupplementAreaObject>* /void  createSupplements(MapWay mapway) {
         List<ScenerySupplementAreaObject> supplements = new ArrayList<>();
         for (Bridge bridge : SceneryContext.getInstance().bridges.values()) {
             bridge.createSupplements();
@@ -240,7 +240,7 @@ public class HighwayModule extends WayModule {
             }
         }
         return supplements;
-    }
+    }*/
 
     /**
      * Fuer eine MapNode eine Junction oder RoadConnector erstellen, oder eine schon bestehende liefern.

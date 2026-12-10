@@ -169,11 +169,11 @@ public abstract class WayModule extends SceneryModule {
     }
 
     @Override
-    public List<ScenerySupplementAreaObject> createSupplements(List<SceneryObject> objects) {
-        List<ScenerySupplementAreaObject> supplements = new ArrayList<>();
-        for (Bridge bridge : SceneryContext.getInstance().bridges.values()) {
-            bridge.createSupplements();
-            supplements.add(bridge.gap);
+    public /*List<ScenerySupplementAreaObject>*/void createSupplements(MapWay mapway) {
+        /*List<ScenerySupplementAreaObject> supplements = new ArrayList<>();
+        for (Bridge bridge : SceneryContext.getInstance().bridges.values()) {*/
+        Bridge.createSupplements(mapway, wayProjectedMeshAdapter);
+            /*supplements.add(bridge.gap);
             if (bridge.startHead.ramp0 != null) {
                 supplements.add(bridge.startHead.ramp0);
                 supplements.add(bridge.startHead.ramp1);
@@ -181,7 +181,7 @@ public abstract class WayModule extends SceneryModule {
                 supplements.add(bridge.endHead.ramp1);
             }
         }
-        return supplements;
+        return supplements;*/
     }
 
     /**
@@ -216,14 +216,14 @@ public abstract class WayModule extends SceneryModule {
         /*17.3.26 we no longer care about if (node.location == MapNode.Location.OUTSIDEGRID) {
             return null;
         }*/
-        MeshPolygon connector = meshServiceFacade.getConnector(node.getOsmId());
-        if (connector != null) {
+        List<? extends MeshPolygon> connectors = meshServiceFacade.getPolygons(node.getOsmId());
+        if (connectors.size() > 0) {
             // Connector already exists
-            if (connector.getOsmId() == 255563537) {
+            if (connectors.get(0).getOsmId() == 255563537) {
                 int h = 9;
             }
-            log.debug("found existing connector " + connector.getOsmId());
-            return connector;
+            log.debug("found existing connector " + connectors.get(0).getOsmId());
+            return connectors.get(0);
         }
 
         //19.4.19: Connector/Junction sind normale SceneryObjects, die vielleich auch eine Darstellung haben
@@ -234,8 +234,7 @@ public abstract class WayModule extends SceneryModule {
            /* if (road.getOsmIdsAsString().contains("23696494")) {
                 int h = 9;
             }*/
-        connector = createAndPersistConnector(node, mapdata);
-        return connector;
+        return createAndPersistConnector(node, mapdata);
     }
 
     /**
@@ -294,7 +293,7 @@ public abstract class WayModule extends SceneryModule {
         // done in persist connector.createPolygon(null, null,  SceneryContext.getInstance());
         // DB persist
         connector.cca(wayProjectedMeshAdapter);//addToTerrainMesh(tm);
-        return meshServiceFacade.getConnector(connector.getOsmId());
+        return meshServiceFacade.getPolygons(connector.getOsmId()).get(0);
         //return connector;
         // }
         // }

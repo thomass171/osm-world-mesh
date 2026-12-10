@@ -55,7 +55,7 @@ public abstract class AbstractSceneryWayConnectorTest extends DefaultMockingScen
         // DB persist
         wayConnector.cca(buildWayTerrainMeshAdder(desdorfTestData));
         MeshServiceFacade meshService = desdorfTestData.meshServiceFacade;
-        MeshPolygon/*MeshWayConnector*/ meshWayConnector = meshService.getConnector(255563538);
+        MeshPolygon meshWayConnector = meshService.getPolygons(255563538).get(0);
         assertNotNull(meshWayConnector);
         // angle values appear correct
         SceneryWayConnectorTest.validateAttachPoint(meshWayConnector, 182152619L, new Degree(332), 3, 2);
@@ -98,7 +98,7 @@ public abstract class AbstractSceneryWayConnectorTest extends DefaultMockingScen
         // DB persist
         wayConnector.cca(buildWayTerrainMeshAdder(desdorfTestData));
         MeshServiceFacade meshService = desdorfTestData.meshServiceFacade;
-        MeshPolygon/*MeshWayConnector*/ meshWayConnector = meshService.getConnector(387409895);
+        MeshPolygon/*MeshWayConnector*/ meshWayConnector = meshService.getPolygons(387409895).get(0);
         TestUtil.validateMeshPolygon(DesdorfExpectations.expectedConnector387409895, meshWayConnector);
 
         SvgWriter.build()
@@ -138,7 +138,7 @@ public abstract class AbstractSceneryWayConnectorTest extends DefaultMockingScen
                 .writeTmpFile();
 
         MeshServiceFacade meshService = desdorfTestData.meshServiceFacade;
-        MeshPolygon meshWayConnector = meshService.getConnector(445410497);
+        MeshPolygon meshWayConnector = meshService.getPolygons(445410497).get(0);
         TestUtil.validateMeshPolygon(DesdorfExpectations.expectedConnector445410497, meshWayConnector);
     }
 
@@ -169,7 +169,7 @@ public abstract class AbstractSceneryWayConnectorTest extends DefaultMockingScen
                 .writeTmpFile();
 
         MeshServiceFacade meshService = desdorfTestData.meshServiceFacade;
-        MeshPolygon meshWayConnector = meshService.getConnector(251517906);
+        MeshPolygon meshWayConnector = meshService.getPolygons(251517906).get(0);
         validateMeshPolygon(expectedConnector251517906, meshWayConnector);
 
     }
@@ -201,7 +201,7 @@ public abstract class AbstractSceneryWayConnectorTest extends DefaultMockingScen
                 .writeTmpFile();
 
         MeshServiceFacade meshService = desdorfTestData.meshServiceFacade;
-        MeshPolygon meshWayConnector = meshService.getConnector(255563537);
+        MeshPolygon meshWayConnector = meshService.getPolygons(255563537).get(0);
         validateMeshPolygon(expectedConnector255563537, meshWayConnector);
 
     }
@@ -230,7 +230,7 @@ public abstract class AbstractSceneryWayConnectorTest extends DefaultMockingScen
 
         wayConnector.cca(buildWayTerrainMeshAdder(desdorfTestData));
         MeshServiceFacade meshService = desdorfTestData.meshServiceFacade;
-        MeshPolygon meshWayConnector = meshService.getConnector(387409892);
+        MeshPolygon meshWayConnector = meshService.getPolygons(387409892).get(0);
         validateMeshPolygon(expectedConnector387409892, meshWayConnector);
 
         SvgWriter.build()
@@ -262,7 +262,7 @@ public abstract class AbstractSceneryWayConnectorTest extends DefaultMockingScen
 
         wayConnector.cca(buildWayTerrainMeshAdder(desdorfTestData));
         MeshServiceFacade meshService = desdorfTestData.meshServiceFacade;
-        MeshPolygon meshWayConnector = meshService.getConnector(270353278);
+        MeshPolygon meshWayConnector = meshService.getPolygons(270353278).get(0);
         validateMeshPolygon(expectedConnector270353278, meshWayConnector);
 
         SvgWriter.build()
@@ -294,7 +294,7 @@ public abstract class AbstractSceneryWayConnectorTest extends DefaultMockingScen
 
         wayConnector.cca(buildWayTerrainMeshAdder(desdorfTestData));
         MeshServiceFacade meshService = desdorfTestData.meshServiceFacade;
-        MeshPolygon meshWayConnector = meshService.getConnector(445409643);
+        MeshPolygon meshWayConnector = meshService.getPolygons(445409643).get(0);
         validateMeshPolygon(expectedConnector445409643, meshWayConnector);
 
         SvgWriter.build()
@@ -326,7 +326,7 @@ public abstract class AbstractSceneryWayConnectorTest extends DefaultMockingScen
 
         wayConnector.cca(buildWayTerrainMeshAdder(desdorfTestData));
         MeshServiceFacade meshService = desdorfTestData.meshServiceFacade;
-        MeshPolygon meshWayConnector = meshService.getConnector(387409890);
+        MeshPolygon meshWayConnector = meshService.getPolygons(387409890).get(0);
         validateMeshPolygon(expectedConnector387409890, meshWayConnector);
 
         SvgWriter.build()

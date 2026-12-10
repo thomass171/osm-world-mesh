@@ -108,7 +108,7 @@ public abstract class AbstractWayModuleTest extends DefaultMockingSceneryTest {
 
         wayModule.applyTo(way33817500, desdorfTestData.fullMapData);
 
-        MeshPolygon meshWayConnector = desdorfTestData.meshServiceFacade.getConnector(387409895);
+        MeshPolygon meshWayConnector = desdorfTestData.meshServiceFacade.getPolygons(387409895).get(0);
         validateMeshPolygon(expectedConnector387409895, meshWayConnector);
 
         //SVG not possible?
@@ -128,7 +128,7 @@ public abstract class AbstractWayModuleTest extends DefaultMockingSceneryTest {
 
         wayModule.applyTo(way107468169, desdorfTestData.fullMapData);
 
-        MeshPolygon meshWayConnector = desdorfTestData.meshServiceFacade.getConnector(445410497);
+        MeshPolygon meshWayConnector = desdorfTestData.meshServiceFacade.getPolygons(445410497).get(0);
         validateMeshPolygon(expectedConnector445410497, meshWayConnector);
 
         SvgWriter.build()
@@ -165,12 +165,12 @@ public abstract class AbstractWayModuleTest extends DefaultMockingSceneryTest {
 
         // The bridge has only two nodes. At both a K41 way connects (182152619 at the start, 23245302 at the end).
         for (long nodeOsmId : new long[]{251517908, 251517909}) {
-            MeshPolygon connector = desdorfTestData.meshServiceFacade.getConnector(nodeOsmId);
+            MeshPolygon connector = desdorfTestData.meshServiceFacade.getPolygons(nodeOsmId).get(0);
             assertNotNull(connector, "connector " + nodeOsmId);
             assertEquals(MeshPolygonType.BRIDGE_CONNECTOR, connector.getType(), "connector type " + nodeOsmId);
         }
 
-        MeshPolygon southConnector = desdorfTestData.meshServiceFacade.getConnector(251517908);
+        MeshPolygon southConnector = desdorfTestData.meshServiceFacade.getPolygons(251517908).get(0);
         validateMeshPolygon(expectedConnector251517908, southConnector);
 
         SvgWriter.build()

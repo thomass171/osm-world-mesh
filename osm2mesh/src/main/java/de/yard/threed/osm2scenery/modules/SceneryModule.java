@@ -106,9 +106,11 @@ public abstract class SceneryModule {
     }
 
     /**
-     * z.B. Garagenzufahrten, Taxiwayarea, BridgeGap, Ramps.
+     * Eg.: Garage approach, Taxiwayarea, BridgeGap, Ramps.
+     * 8.12.26 Should be called after the TX for creating the main way, so the way perists event though
+     * a supplement failed.
      */
-    public List<ScenerySupplementAreaObject> createSupplements(List<SceneryObject> objects) {
-        return null;
+    public /*List<ScenerySupplementAreaObject>*/void  createSupplements(MapWay mapway) {
+        //return null;
     }
 }
