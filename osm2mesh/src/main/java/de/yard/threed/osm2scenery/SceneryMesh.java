@@ -7,6 +7,7 @@ import com.vividsolutions.jts.geom.Polygon;
 import de.yard.threed.core.IntHolder;
 import de.yard.threed.core.Vector2;
 import de.yard.threed.osm2graph.SceneryBuilder;
+import de.yard.threed.osm2graph.osm.CoordinateList;
 import de.yard.threed.osm2graph.osm.GridCellBounds;
 import de.yard.threed.osm2graph.osm.JtsUtil;
 import de.yard.threed.osm2graph.osm.TextureUtil;
@@ -192,6 +193,7 @@ public class SceneryMesh {
      * Render everything:
      * 1) The background (incl bgfiller) for having overlays like buildings visible.
      * 2) The objects over the background
+     *
      * @param sceneryRenderer
      * @return
      */
@@ -305,7 +307,7 @@ public class SceneryMesh {
      * Supplements nach den anderen
      */
     public static List<ScenerySupplementAreaObject> createPolygons(SceneryObject.Cycle cycle, List<SceneryObject> sceneryObjects,
-                                                             GridCellBounds gridbounds, TerrainMesh terrainMesh, SceneryContext sceneryContext) throws MeshInconsistencyException {
+                                                                   GridCellBounds gridbounds, TerrainMesh terrainMesh, SceneryContext sceneryContext) throws MeshInconsistencyException {
 
         List<ScenerySupplementAreaObject> supplements = new ArrayList<>();
         for (SceneryObject obj : sceneryObjects) {
@@ -483,12 +485,12 @@ public class SceneryMesh {
                 throw new RuntimeException("inconsistent background size " + background.background.size());
             }
             TerrainMesh tm = terrainMesh;
-                String msg = tm.isValid();
-                if (msg != null) {
-                    log.error("Terrain mesh not valid. Not building BG filler: "+msg);
-                    tm.errorCounter++;
-                    return;
-                }
+            String msg = tm.isValid();
+            if (msg != null) {
+                log.error("Terrain mesh not valid. Not building BG filler: " + msg);
+                tm.errorCounter++;
+                return;
+            }
             //19.8.19: Wenn man nicht von Boundaries ausgeht, sondern von innen, kann man auf nicht entscheidbare
             //Successorfragen stossen (z.B. am Desdorf farmland). Darum erstmal an den Boundaries beginnen.
             MeshLine meshLine = tm.findOpenLine(1);
@@ -688,10 +690,10 @@ public class SceneryMesh {
      * Nach dem Clip sollten sich keine Ways mehr overlappen. There are situations, where the minor way
      * isType too close to a main way. (eg. 120831068,225794270,120831071).
      * Und auch sonst können Ways immer mal ungünstig nebeneinander verlaufen.
-     *
+     * <p>
      * Erst die Connector, denn es gibt z.B. die Fälle, wo der minor explizit betroffen ist und eine Änderung des main unangemessen wäre.
      * Das erledigt vielleicht schon viele Overlaps.
-     *
+     * <p>
      * Das mit dem nested ist trotzdem fragwürdig. Vielleicht gezielt bei minor ways anfangen? Andererseits brauchts eh eine logische Lösung für das Overlap Problem.
      * Das hier ist dann ja eher eine Notlösung.
      */
@@ -709,7 +711,7 @@ public class SceneryMesh {
                         if (aa.length != 1) {
                             throw new RuntimeException("invalid usage");
                         }
-                        ((SceneryWayObject)sfo).resolveWayOverlaps(aa[0], terrainMesh);
+                        ((SceneryWayObject) sfo).resolveWayOverlaps(aa[0], terrainMesh);
                     }
                 }
             });
@@ -724,7 +726,7 @@ public class SceneryMesh {
             if (supplement.isTerrainProvider() && overlaps.size() > 0) {
                 supplement.resolveSupplementOverlaps(overlaps, tm);
                 //check again
-                OverlapResolver.reCheck(supplement,  sceneryObjects.objects, terrainMesh);
+                OverlapResolver.reCheck(supplement, sceneryObjects.objects, terrainMesh);
             }
         });
     }
@@ -755,7 +757,7 @@ public class SceneryMesh {
      * Mal sehen, ob man nicht ohne BG klarkommt.
      */
     public int createWayToAreaFiller() {
-        int cnt=0;
+        int cnt = 0;
 
         if (terrainMesh.getStep() != 4) {
             //areas muessen schon drin sein. 28.8.19: Und andere non gapfiller supplements auch.
@@ -829,7 +831,7 @@ public class SceneryMesh {
         //TODO nicht immer erste line. Und waere nicht ein Zugriff auf Segments besser. Na, wohl nicht??
         MeshLine rightline = rightlines.get(0);
         //Die inneren Points sollen eine andere Area treffen. Start/End Pair können dann schraeg verlaufen
-        List<Coordinate> candidate =new ArrayList<>();
+        List<Coordinate> candidate = new ArrayList<>();
         for (int i = 1; i < rightline.size()/*wayArea.getLength()*/ - 1; i++) {
             /*CoordinatePair pair = wayArea.getPair(i);
             if (pair == null) {
@@ -888,7 +890,7 @@ public class SceneryMesh {
         //einfach die reche line nehmen. TODO viel zu simple.
         //9.9.19: so nicht. oben mitlisten. List<Coordinate> candidate = wayArea.getRightOutline();
         //aber der erste durefte noch fehlen. TODO das ist alles noch unrund. die hinteren fehlen evt. auch
-        candidate=new ArrayList(Arrays.asList(rightline.getCoordinates()));
+        candidate = new ArrayList(Arrays.asList(rightline.getCoordinates()));
         //candidate.add(0,rightline.get(0));
         candidate.addAll(JtsUtil.sublist(polycoors, c1, c0));
         candidate.add(candidate.get(0));
@@ -908,6 +910,117 @@ public class SceneryMesh {
 
         Coordinate[] acoors = area.getArea()[0].getPolygon(terrainMesh).getCoordinates();
 
+    }
+
+    /**
+     * Look for supplement left/right of the way. If found, create a MeshFillCandidate for it.
+     */
+    public static MeshFillCandidate[] createWaySupplementCandidates(SceneryWayObject way) {
+
+        // should later use createStripCandidatesAlongLine
+        return null;
+    }
+
+    /**
+     * Creates supplement candidates (e.g. the sides of a bridge ramp) as a strip along 'line' on one side of it.
+     * 'line' is expected to be ordered from start to end, e.g. a way outline.
+     * The width is interpolated by distance from startWidth to endWidth along the line (0 at one end results in a wedge).
+     * When the strip is invalid (e.g. curve tighter than width, so the offset line crosses itself or the line)
+     * there is no candidate for now. Same for a closed line.
+     * Overlaps with other areas are not checked here.
+     * The polygon is CCW. The candidate is not yet related to the mesh (no wayLine/targetLine).
+     * See also README.md, section 'Supplement candidates along a line' (with diagrams).
+     */
+    public static List<MeshFillCandidate> createStripCandidatesAlongLine(List<Coordinate> line, boolean left,
+                                                                         double startWidth, double endWidth) {
+        List<MeshFillCandidate> candidates = new ArrayList<>();
+        if (line.size() < 2 || (startWidth <= 0 && endWidth <= 0)) {
+            log.warn("No candidate for line " + line + " with width " + startWidth + "/" + endWidth);
+            return candidates;
+        }
+        if (line.get(0).equals2D(line.get(line.size() - 1))) {
+            // would result in a polygon with hole (see JtsUtil.createPolygonFromWayOutlines())
+            log.warn("No candidate for closed line " + line);
+            return candidates;
+        }
+        List<Coordinate> offsetLine = createOffsetLine(line, left, startWidth, endWidth);
+
+        // no duplicate coordinate where the width is 0 (e.g. tip of a wedge)
+        if (offsetLine.get(offsetLine.size() - 1).equals2D(line.get(line.size() - 1))) {
+            offsetLine.remove(offsetLine.size() - 1);
+        }
+        if (!offsetLine.isEmpty() && offsetLine.get(0).equals2D(line.get(0))) {
+            offsetLine.remove(0);
+        }
+        // like a way area: right outline forward, left outline backward, so the polygon is CCW
+        CoordinateList lineList = new CoordinateList(line);
+        CoordinateList offsetList = new CoordinateList(offsetLine);
+        Polygon strip = left ? JtsUtil.createPolygonFromWayOutlines(lineList, offsetList)
+                : JtsUtil.createPolygonFromWayOutlines(offsetList, lineList);
+        if (strip == null || !strip.isValid()) {
+            log.warn("No candidate for invalid strip " + strip);
+            return candidates;
+        }
+        candidates.add(new MeshFillCandidate(strip, !left));
+        return candidates;
+    }
+
+    // Limits the offset at sharp bends to this multiple of the width
+    private static final double MAX_MITER_FACTOR = 2.0;
+
+    /**
+     * The line moved to the left/right by the interpolated width. Every point is moved along the averaged normal of
+     * its adjacent segments (miter join, limited at sharp bends). Offset points that would make the offset line
+     * run backwards (inner side of a tight curve) are dropped.
+     */
+    static List<Coordinate> createOffsetLine(List<Coordinate> line, boolean left, double startWidth, double endWidth) {
+        int n = line.size();
+        double[] distances = new double[n];
+        for (int i = 1; i < n; i++) {
+            distances[i] = distances[i - 1] + line.get(i - 1).distance(line.get(i));
+        }
+        double totalLength = distances[n - 1];
+        double sign = left ? 1 : -1;
+
+        List<Coordinate> offsetLine = new ArrayList<>();
+        // the line point each offset point belongs to, for detecting reversed segments
+        List<Coordinate> basePoints = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            Vector2 normalIn = (i > 0) ? JtsUtil.getLeftNormal(line.get(i - 1), line.get(i)) : null;
+            Vector2 normalOut = (i < n - 1) ? JtsUtil.getLeftNormal(line.get(i), line.get(i + 1)) : null;
+            Vector2 normal;
+            if (normalIn == null || normalOut == null) {
+                normal = (normalIn != null) ? normalIn : normalOut;
+            } else {
+                Vector2 miter = normalIn.add(normalOut);
+                if (miter.length() < 1e-9) {
+                    // line reverses direction. No reasonable offset point.
+                    continue;
+                }
+                miter = miter.normalize();
+                // miter length is 1/cos(half bend angle)
+                double factor = Math.min(1.0 / Vector2.getDotProduct(miter, normalIn), MAX_MITER_FACTOR);
+                normal = miter.multiply(factor);
+            }
+            double width = (totalLength > 0) ? startWidth + (endWidth - startWidth) * distances[i] / totalLength : startWidth;
+            Coordinate p = line.get(i);
+            Coordinate q = new Coordinate(p.x + sign * normal.x * width, p.y + sign * normal.y * width);
+
+            // drop previous offset points as long as the new offset segment runs against the line direction
+            while (!basePoints.isEmpty()) {
+                Coordinate lastP = basePoints.get(basePoints.size() - 1);
+                Coordinate lastQ = offsetLine.get(offsetLine.size() - 1);
+                double dot = (q.x - lastQ.x) * (p.x - lastP.x) + (q.y - lastQ.y) * (p.y - lastP.y);
+                if (dot > 0 || offsetLine.size() == 1) {
+                    break;
+                }
+                offsetLine.remove(offsetLine.size() - 1);
+                basePoints.remove(basePoints.size() - 1);
+            }
+            offsetLine.add(q);
+            basePoints.add(p);
+        }
+        return offsetLine;
     }
 
     /**

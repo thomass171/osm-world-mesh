@@ -1,8 +1,10 @@
 package de.yard.threed.osm2graph.osm;
 
+import com.vividsolutions.jts.geom.Coordinate;
 import com.vividsolutions.jts.geom.Polygon;
 import com.vividsolutions.jts.io.ParseException;
 import com.vividsolutions.jts.io.WKTReader;
+import de.yard.threed.TestUtil;
 import de.yard.threed.core.GeoCoordinate;
 import de.yard.threed.core.LatLon;
 import org.junit.jupiter.api.Test;
@@ -123,6 +125,23 @@ public class JtsUtilTest {
             area += p.getArea();
         }
         assertEquals(expectedArea, area, 0.000001);
+    }
+
+    @Test
+    public void testGetLeftNormal() {
+        // east -> north, north -> west, west -> south, south -> east
+        TestUtil.assertVector2(0, 1, JtsUtil.getLeftNormal(new Coordinate(0, 0), new Coordinate(10, 0)));
+        TestUtil.assertVector2(-1, 0, JtsUtil.getLeftNormal(new Coordinate(0, 0), new Coordinate(0, 10)));
+        TestUtil.assertVector2(0, -1, JtsUtil.getLeftNormal(new Coordinate(0, 0), new Coordinate(-10, 0)));
+        TestUtil.assertVector2(1, 0, JtsUtil.getLeftNormal(new Coordinate(0, 0), new Coordinate(0, -10)));
+
+        // diagonal: unit length regardless of segment length
+        double h = Math.sqrt(0.5);
+        TestUtil.assertVector2(-h, h, JtsUtil.getLeftNormal(new Coordinate(3, 3), new Coordinate(7, 7)));
+
+        // large (projected) coordinates with small difference. With float precision both x would be the same
+        // and the direction would be north instead of north east.
+        TestUtil.assertVector2(-h, h, JtsUtil.getLeftNormal(new Coordinate(5000000.1, 0), new Coordinate(5000000.2, 0.1)));
     }
 
     private static Polygon polygon(String wkt) {

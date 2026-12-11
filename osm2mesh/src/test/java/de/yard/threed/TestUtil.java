@@ -1,6 +1,8 @@
 package de.yard.threed;
 
+import com.vividsolutions.jts.algorithm.CGAlgorithms;
 import com.vividsolutions.jts.geom.Coordinate;
+import com.vividsolutions.jts.geom.Polygon;
 import de.yard.threed.core.Pair;
 import de.yard.threed.core.Util;
 import de.yard.threed.core.Vector2;
@@ -112,6 +114,31 @@ public class TestUtil {
     public static void assertCoordinate(String label, Coordinate expected, Coordinate actual, double tolerance) {
         assertEquals(expected.x, actual.x, tolerance, label + ".x");
         assertEquals(expected.y, actual.y, tolerance, label + ".y");
+    }
+
+    /**
+     * With tolerance 1e-6 (TestUtils.assertVector2() from core uses 0.005).
+     */
+    public static void assertVector2(double expectedX, double expectedY, Vector2 actual) {
+        assertEquals(expectedX, actual.x, 1e-6, "x of " + actual);
+        assertEquals(expectedY, actual.y, 1e-6, "y of " + actual);
+    }
+
+    public static void assertValidCCW(Polygon polygon) {
+        assertTrue(polygon.isValid(), "invalid " + polygon);
+        assertTrue(CGAlgorithms.isCCW(polygon.getExteriorRing().getCoordinates()), "not CCW " + polygon);
+    }
+
+    /**
+     * Whether the polygon has a coordinate at x/y (without z).
+     */
+    public static boolean hasCoordinate(Polygon polygon, double x, double y) {
+        for (Coordinate c : polygon.getCoordinates()) {
+            if (c.distance(new Coordinate(x, y)) < 0.0001) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void assertNoOverlap(String label, SceneryWayConnector connector) {

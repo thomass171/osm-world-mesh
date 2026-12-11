@@ -1581,6 +1581,15 @@ public class JtsUtil {
         return toVector2(to).subtract(toVector2(from));
     }
 
+    /**
+     * Unit normal pointing to the left of the direction from c0 to c1.
+     * Not using toVector2() because it reduces precision to float.
+     */
+    public static Vector2 getLeftNormal(Coordinate c0, Coordinate c1) {
+        Vector2 direction = new Vector2(c1.x - c0.x, c1.y - c0.y).normalize();
+        return new Vector2(-direction.y, direction.x);
+    }
+
     public static Coordinate add(Coordinate c, Vector2 v) {
         return new Coordinate(c.x + v.x, c.y + v.y, c.z);
     }

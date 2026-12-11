@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Fuer sowas wie WayToAreaFiller.
+ * To be used for things like WayToAreaFiller and supplements like bridge ramps/gaps.
  */
 @Slf4j
 public class MeshFillCandidate {
@@ -36,6 +36,15 @@ public class MeshFillCandidate {
         this.targetLine = targetLine;
         this.targetC0 = targetC0;
         this.targetC1 = targetC1;
+        this.rightOfWay = rightOfWay;
+    }
+
+    /**
+     * A candidate not yet related to the mesh (no wayLine/targetLine), e.g. the side of a bridge ramp.
+     * Not yet usable for register().
+     */
+    public MeshFillCandidate(Polygon polygon, boolean rightOfWay) {
+        this.polygon = polygon;
         this.rightOfWay = rightOfWay;
     }
 
