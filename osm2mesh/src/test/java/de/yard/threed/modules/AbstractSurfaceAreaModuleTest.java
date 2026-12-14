@@ -20,7 +20,7 @@ public abstract class AbstractSurfaceAreaModuleTest extends DefaultMockingScener
     @BeforeEach
     public void setUp() throws Exception {
         desdorfTestData = setupForDesdorf(getMeshServiceFactory(), getValidatorServiceFactory());
-        surfaceAreaModule = new SurfaceAreaModule(desdorfTestData.meshServiceFacade, desdorfTestData.gridCellBounds.getProjection(), "Desdorf");
+        surfaceAreaModule = new SurfaceAreaModule(meshServiceFacade, desdorfTestData.gridCellBounds.getProjection(), "Desdorf");
     }
 
     @Test
@@ -31,7 +31,7 @@ public abstract class AbstractSurfaceAreaModuleTest extends DefaultMockingScener
         surfaceAreaModule.applyTo(way, desdorfTestData.fullMapData);
 
         SvgWriter.build()
-                .addMeshPolygons(desdorfTestData.meshServiceFacade.loadMesh("Desdorf").polygons, desdorfTestData.getGridCellBounds().getProjection())
+                .addMeshPolygons(meshServiceFacade.loadMesh("Desdorf").polygons, desdorfTestData.getGridCellBounds().getProjection())
                 .writeTmpFile();
     }
 

@@ -20,7 +20,7 @@ public class BuildingModuleTest extends AbstractBuildingModuleTest {
 
     @Override
     protected MeshServiceFactory getMeshServiceFactory() {
-        return gridCellBounds -> new MeshServiceMock(gridCellBounds);
+        return () -> new MeshServiceMock();
     }
 
     @Override

@@ -36,7 +36,7 @@ public abstract class AbstractWayModuleTest extends DefaultMockingSceneryTest {
     @BeforeEach
     public void setUp() throws Exception {
         desdorfTestData = setupForDesdorf(getMeshServiceFactory(), getValidatorServiceFactory());
-        wayModule = new HighwayModule(desdorfTestData.meshServiceFacade, desdorfTestData.gridCellBounds.getProjection(), "Desdorf");
+        wayModule = new HighwayModule(meshServiceFacade, desdorfTestData.gridCellBounds.getProjection(), "Desdorf");
     }
 
     @Test
@@ -47,7 +47,7 @@ public abstract class AbstractWayModuleTest extends DefaultMockingSceneryTest {
         wayModule.applyTo(way, desdorfTestData.fullMapData);
 
         SvgWriter.build()
-                .addMeshPolygons(desdorfTestData.meshServiceFacade.loadMesh("Desdorf").polygons, desdorfTestData.getGridCellBounds().getProjection())
+                .addMeshPolygons(meshServiceFacade.loadMesh("Desdorf").polygons, desdorfTestData.getGridCellBounds().getProjection())
                 .writeTmpFile();
     }
 
@@ -59,7 +59,7 @@ public abstract class AbstractWayModuleTest extends DefaultMockingSceneryTest {
         wayModule.applyTo(way, desdorfTestData.fullMapData);
 
         SvgWriter.build()
-                .addMeshPolygons(desdorfTestData.meshServiceFacade.loadMesh("Desdorf").polygons, desdorfTestData.getGridCellBounds().getProjection())
+                .addMeshPolygons(meshServiceFacade.loadMesh("Desdorf").polygons, desdorfTestData.getGridCellBounds().getProjection())
                 .writeTmpFile();
     }
 
@@ -110,7 +110,7 @@ public abstract class AbstractWayModuleTest extends DefaultMockingSceneryTest {
 
         wayModule.applyTo(way33817500, desdorfTestData.fullMapData);
 
-        MeshPolygon meshWayConnector = desdorfTestData.meshServiceFacade.getPolygons(387409895).get(0);
+        MeshPolygon meshWayConnector = meshServiceFacade.getPolygons(387409895).get(0);
         validateMeshPolygon(expectedConnector387409895, meshWayConnector);
 
         //SVG not possible?
@@ -130,11 +130,11 @@ public abstract class AbstractWayModuleTest extends DefaultMockingSceneryTest {
 
         wayModule.applyTo(way107468169, desdorfTestData.fullMapData);
 
-        MeshPolygon meshWayConnector = desdorfTestData.meshServiceFacade.getPolygons(445410497).get(0);
+        MeshPolygon meshWayConnector = meshServiceFacade.getPolygons(445410497).get(0);
         validateMeshPolygon(expectedConnector445410497, meshWayConnector);
 
         SvgWriter.build()
-                .addMeshPolygons(desdorfTestData.meshServiceFacade.loadMesh("Desdorf").polygons, desdorfTestData.getGridCellBounds().getProjection())
+                .addMeshPolygons(meshServiceFacade.loadMesh("Desdorf").polygons, desdorfTestData.getGridCellBounds().getProjection())
                 .writeTmpFile();
 
     }
@@ -169,12 +169,12 @@ public abstract class AbstractWayModuleTest extends DefaultMockingSceneryTest {
 
         // The bridge has only two nodes. At both a K41 way connects (182152619 at the start, 23245302 at the end).
         for (long nodeOsmId : new long[]{251517908, 251517909}) {
-            MeshPolygon connector = desdorfTestData.meshServiceFacade.getPolygons(nodeOsmId).get(0);
+            MeshPolygon connector = meshServiceFacade.getPolygons(nodeOsmId).get(0);
             assertNotNull(connector, "connector " + nodeOsmId);
             assertEquals(MeshPolygonType.BRIDGE_CONNECTOR, connector.getType(), "connector type " + nodeOsmId);
         }
 
-        MeshPolygon southConnector = desdorfTestData.meshServiceFacade.getPolygons(251517908).get(0);
+        MeshPolygon southConnector = meshServiceFacade.getPolygons(251517908).get(0);
         validateMeshPolygon(expectedConnector251517908, southConnector);
 
         // Left and right ramp at both K41 ways. None for the bridge itself.
@@ -191,16 +191,16 @@ public abstract class AbstractWayModuleTest extends DefaultMockingSceneryTest {
         }
         assertEquals(0, getPolygonsOfType(23245301, MeshPolygonType.AREA).size(), "ramps of bridge");
         // no overlaps
-        assertNull(desdorfTestData.meshServiceFacade.loadMesh("Desdorf").isValid(), "mesh valid");
+        assertNull(meshServiceFacade.loadMesh("Desdorf").isValid(), "mesh valid");
 
         SvgWriter.build()
-                .addMeshPolygons(desdorfTestData.meshServiceFacade.loadMesh("Desdorf").polygons, desdorfTestData.getGridCellBounds().getProjection())
+                .addMeshPolygons(meshServiceFacade.loadMesh("Desdorf").polygons, desdorfTestData.getGridCellBounds().getProjection())
                 .writeTmpFile();
 
     }
 
     private List<MeshPolygon> getPolygonsOfType(long osmId, MeshPolygonType type) {
-        return desdorfTestData.meshServiceFacade.getPolygons(osmId).stream()
+        return meshServiceFacade.getPolygons(osmId).stream()
                 .filter(p -> p.getType() == type).map(p -> (MeshPolygon) p).toList();
     }
 }

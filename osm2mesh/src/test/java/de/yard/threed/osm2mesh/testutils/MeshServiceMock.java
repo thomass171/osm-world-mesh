@@ -4,6 +4,7 @@ import de.yard.threed.core.GeoCoordinate;
 import de.yard.threed.core.Pair;
 import de.yard.threed.osm2graph.osm.GridCellBounds;
 import de.yard.threed.osm2graph.osm.JtsUtil;
+import de.yard.threed.osm2graph.osm.MainGrid;
 import de.yard.threed.osm2scenery.MeshServiceFacade;
 import de.yard.threed.osm2scenery.polygon20.*;
 import de.yard.threed.osm2scenery.scenery.LandClass;
@@ -22,6 +23,13 @@ public class MeshServiceMock implements MeshServiceFacade {
     GridCellBounds gridCellBounds;
     List<MeshNode> points = new ArrayList<>();
     public List<MeshPolygon> polygons = new ArrayList<>();
+
+    /**
+     * All mock based tests use 'Desdorf'.
+     */
+    public MeshServiceMock() {
+        this(MainGrid.buildDesdorf());
+    }
 
     public MeshServiceMock(GridCellBounds gridCellBounds) {
         this.gridCellBounds = gridCellBounds;

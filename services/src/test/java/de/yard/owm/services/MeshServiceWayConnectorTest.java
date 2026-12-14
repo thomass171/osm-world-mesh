@@ -104,7 +104,7 @@ public class MeshServiceWayConnectorTest extends AbstractSceneryWayConnectorTest
 
     @Override
     protected MeshServiceFactory getMeshServiceFactory() {
-        return gridCellBounds -> MeshService.buildMeshServiceFacade();
+        return () -> MeshService.buildMeshServiceFacade();
     }
 
     @Override

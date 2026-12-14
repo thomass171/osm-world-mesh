@@ -54,7 +54,7 @@ public class WayModuleTest extends AbstractWayModuleTest {
 
     @Override
     protected MeshServiceFactory getMeshServiceFactory() {
-        return gridCellBounds -> MeshService.buildMeshServiceFacade();
+        return () -> MeshService.buildMeshServiceFacade();
     }
 
     @Override

@@ -42,7 +42,6 @@ public class MeshTestData {
     public MapData fullMapData;
     public GridCellBounds gridCellBounds;
     public ExpectedMeshPolygon expectedBoundary;
-    public MeshServiceFacade meshServiceFacade;
     // all inputs by file name. Each OSM file is kept separately, they are not merged.
     public Map<String, OsmInput> inputs;
 
@@ -81,7 +80,7 @@ public class MeshTestData {
 
         SceneryContext.init(fullMapData);
 
-        meshServiceFacade = meshServiceFactory.createMeshService(gridCellBounds);//new MeshServiceMock(gridCellBounds);
+        MeshServiceFacade meshServiceFacade = meshServiceFactory.createMeshService();
         ValidatorServiceFacade validatorService = validatorServiceFactory.createService();
 
         //15.5.26 terrainMesh = TerrainMesh.init(gridCellBounds);

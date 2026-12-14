@@ -426,7 +426,7 @@ public class MeshServiceBaseTest {
 
 
     private MeshServiceFactory getMeshServiceFactory() {
-        return gridCellBounds -> MeshService.buildMeshServiceFacade();
+        return () -> MeshService.buildMeshServiceFacade();
     }
 
     private ValidatorServiceFactory getValidatorServiceFactory() {

@@ -308,9 +308,13 @@ public class OsmServiceTest extends AbstractSceneryTest {
         terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 504203499L, 1);
         terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 313410101L, 1);
         terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 8610418L, 1);
-        // bridges. Not yet, Bridge has no projection (NPE in SceneryWayObject.clip())
+        // L276 bridge across 'Erftflutkanal'.
         terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 7644287L, 1);
+        // Bridge across A61.
         terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 313410100L, 1);
+
+        // Path bridge across 'Erftflutkanal'.
+        terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 759224871L, 1);
 
         terrainMesh.writeToSvg();
     }
@@ -394,7 +398,7 @@ public class OsmServiceTest extends AbstractSceneryTest {
     }*/
     @Override
     protected MeshServiceFactory getMeshServiceFactory() {
-        return gridCellBounds -> MeshService.buildMeshServiceFacade();
+        return () -> MeshService.buildMeshServiceFacade();
     }
 
     @Override

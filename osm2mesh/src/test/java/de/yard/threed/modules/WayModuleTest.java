@@ -32,7 +32,7 @@ public class WayModuleTest extends AbstractWayModuleTest {
 
     @Override
     protected MeshServiceFactory getMeshServiceFactory() {
-        return gridCellBounds -> new MeshServiceMock(gridCellBounds);
+        return () -> new MeshServiceMock();
     }
 
     @Override

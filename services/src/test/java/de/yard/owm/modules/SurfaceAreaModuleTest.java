@@ -47,7 +47,7 @@ public class SurfaceAreaModuleTest extends AbstractSurfaceAreaModuleTest {
 
     @Override
     protected MeshServiceFactory getMeshServiceFactory() {
-        return gridCellBounds -> MeshService.buildMeshServiceFacade();
+        return () -> MeshService.buildMeshServiceFacade();
     }
 
     @Override

@@ -92,7 +92,7 @@ public class SceneryWayConnectorTest extends AbstractSceneryWayConnectorTest {
 
     @Override
     protected MeshServiceFactory getMeshServiceFactory() {
-        return gridCellBounds -> new MeshServiceMock(gridCellBounds);
+        return () -> new MeshServiceMock();
     }
 
     @Override
