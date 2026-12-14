@@ -176,7 +176,7 @@ public class SceneryAreaObject extends SceneryFlatObject {
         // Buildings get their own type, because unlike AREA they must not be split/resized by later ways.
         MeshPolygonType type = category == Category.BUILDING ? MeshPolygonType.BUILDING : MeshPolygonType.AREA;
         LandClass landClass = maparea == null ? null : LandClass.osmTagsToLandClass(maparea.getTags());
-        List<List<Coordinate>> polygons = clipToWays(area.poly.polygon, waysToRespect, projectedMeshAdapter.projection);
+        List<List<Coordinate>> polygons = clipToWays(getOsmIds().get(0), area.poly.polygon, waysToRespect, projectedMeshAdapter.projection);
         projectedMeshAdapter.registerArea(getOsmIds().get(0), type, polygons, landClass, areasToAdjust);
 
         return ;
@@ -186,9 +186,9 @@ public class SceneryAreaObject extends SceneryFlatObject {
      * Subtracts the ways from the area. Returns the remaining (closed) parts, which is just the area itself if
      * no way overlaps it.
      * 16.11.26: Moved here from ProjectedMeshAdapter, so clipping is done with projected coordinates now.
+     * 12.12.26: static for also being usable for supplements (e.g. bridge ramps). osmId is only for logging.
      */
-    private List<List<Coordinate>> clipToWays(Polygon area, List<MeshPolygon> ways, SceneryProjection projection) throws MeshInconsistencyException {
-        long osmId = getOsmIds().get(0);
+    public static List<List<Coordinate>> clipToWays(long osmId, Polygon area, List<MeshPolygon> ways, SceneryProjection projection) throws MeshInconsistencyException {
         if (ways.isEmpty()) {
             return List.of(Arrays.asList(area.getCoordinates()));
         }

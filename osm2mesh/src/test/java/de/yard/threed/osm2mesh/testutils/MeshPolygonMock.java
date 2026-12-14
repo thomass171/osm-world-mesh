@@ -43,7 +43,12 @@ public class MeshPolygonMock implements MeshPolygon {
 
     @Override
     public GeoPolygon getGeoPolygon() {
-        return null;
+        try {
+            return new GeoPolygon(polygon);
+        } catch (MeshInconsistencyException e) {
+            // like the real implementation
+            return null;
+        }
     }
 
     @Override

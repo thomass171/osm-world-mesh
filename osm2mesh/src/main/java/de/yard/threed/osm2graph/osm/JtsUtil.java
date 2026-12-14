@@ -961,7 +961,8 @@ public class JtsUtil {
 
     public static Polygon createPolygonFromWayOutlines(de.yard.threed.osm2graph.osm.CoordinateList rightline, de.yard.threed.osm2graph.osm.CoordinateList leftline) {
         try {
-            boolean isClosed = rightline.get(0).equals2D(rightline.get(rightline.size() - 1));
+            // a single point (e.g. the offset line of a wedge, see SceneryMesh.createStripCandidatesAlongLine()) isn't closed
+            boolean isClosed = rightline.size() > 2 && rightline.get(0).equals2D(rightline.get(rightline.size() - 1));
             if (isClosed) {
                 Polygon polygon = createPolygon(rightline.coorlist);
                 Polygon hole = createPolygon(leftline.coorlist);
@@ -1579,6 +1580,32 @@ public class JtsUtil {
 
     public static Vector2 getVector2(Coordinate from, Coordinate to) {
         return toVector2(to).subtract(toVector2(from));
+    }
+
+    /**
+     * The start part of a line up to the given length (measured along the line). The end point is interpolated.
+     * The whole line (as copy) if it is shorter.
+     */
+    public static List<Coordinate> truncateLine(List<Coordinate> line, double length) {
+        List<Coordinate> result = new ArrayList<>();
+        result.add(line.get(0));
+        double distance = 0;
+        for (int i = 1; i < line.size(); i++) {
+            Coordinate c0 = line.get(i - 1);
+            Coordinate c1 = line.get(i);
+            double segmentLength = c0.distance(c1);
+            if (distance + segmentLength >= length) {
+                double f = (length - distance) / segmentLength;
+                Coordinate end = new Coordinate(c0.x + (c1.x - c0.x) * f, c0.y + (c1.y - c0.y) * f);
+                if (!end.equals2D(c0)) {
+                    result.add(end);
+                }
+                return result;
+            }
+            distance += segmentLength;
+            result.add(c1);
+        }
+        return result;
     }
 
     /**

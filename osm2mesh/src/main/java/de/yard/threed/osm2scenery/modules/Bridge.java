@@ -5,12 +5,14 @@ import com.vividsolutions.jts.geom.Coordinate;
 import com.vividsolutions.jts.geom.LineSegment;
 import de.yard.threed.osm2graph.osm.JtsUtil;
 import de.yard.threed.osm2scenery.SceneryContext;
+import de.yard.threed.osm2scenery.SceneryMesh;
 import de.yard.threed.osm2scenery.elevation.ElevationMap;
 import de.yard.threed.osm2scenery.modules.common.BridgeOrTunnel;
 import de.yard.threed.osm2scenery.polygon20.*;
 import de.yard.threed.osm2scenery.scenery.BridgeGap;
 import de.yard.threed.osm2scenery.scenery.BridgeSideRamp;
 import de.yard.threed.osm2scenery.scenery.LandClass;
+import de.yard.threed.osm2scenery.scenery.SceneryAreaObject;
 import de.yard.threed.osm2scenery.scenery.SceneryObject;
 import de.yard.threed.osm2scenery.scenery.ScenerySupplementAreaObject;
 import de.yard.threed.osm2scenery.scenery.SceneryWayConnector;
@@ -26,7 +28,9 @@ import lombok.extern.slf4j.Slf4j;
 import de.yard.threed.core.Pair;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import static de.yard.threed.osm2world.GeometryUtil.*;
@@ -111,32 +115,94 @@ public class Bridge extends BridgeOrTunnel
 
     /*@Override        public List<ScenerySupplementAreaObject> createPolygon(List<SceneryObject> objects, GridCellBounds gridbounds){        }*/
 
+    // For now a fixed elevation of a bridge above ground, because elevation isn't available yet.
+    public static final double BRIDGE_ELEVATION = 7;
+    // Slope of the embankment of a bridge ramp (horizontal per vertical, 1:1.5 is a common value).
+    public static final double RAMP_SLOPE = 1.5;
+    // Length of a bridge ramp along the approach way.
+    public static final double RAMP_LENGTH = 20;
+
     /**
      * 18.11.26 depends on bridge type
+     * 12.12.26: Creates the left and right ramp (embankment) along a way approaching a bridge.
+     * A ramp has its full width (from bridge elevation and embankment slope) at the bridge connector and narrows to 0
+     * RAMP_LENGTH away from it. Nothing to do for a bridge itself or a way not connected to a bridge.
+     * Ramps are just areas (clipped to existing ways and connectors, existing areas are adjusted, later ways might
+     * split them), but with the osmId of the approach way. So they are deleted and rebuilt together with the way.
      */
-    public static void createSupplements(MapWay mapWay, ProjectedMeshAdapter meshAdapter) {
+    public static void createSupplements(MapWay mapWay, ProjectedMeshAdapter meshAdapter) throws MeshInconsistencyException {
 
-        if (meshAdapter != null) {
-            //MeshPolygon p = meshAdapter.meshService.getPolygons(mapWay.getOsmId()).get(0);
-            //MeshPolygonHelper.getLeftLineOfWay(p);
+        if (meshAdapter != null && !isBridge(mapWay.getTags())) {
+            for (MapNode node : List.of(mapWay.getStartNode(), mapWay.getEndNode())) {
+                MeshPolygon bridgeConnector = MeshPolygonHelper.findPolygonOfType(meshAdapter.meshService.getPolygons(node.getOsmId()), MeshPolygonType.BRIDGE_CONNECTOR);
+                if (bridgeConnector == null) {
+                    continue;
+                }
+                // The way might consist of several polygons. Only the one at the bridge connector gets ramps.
+                for (MeshPolygon wayPolygon : meshAdapter.meshService.getPolygons(mapWay.getOsmId())) {
+                    if (wayPolygon.getType() != MeshPolygonType.WAY) {
+                        continue;
+                    }
+                    List<MeshPolygonNode> leftLine = MeshPolygonHelper.getLeftLineOfWay(wayPolygon);
+                    List<MeshPolygonNode> rightLine = MeshPolygonHelper.getRightLineOfWay(wayPolygon);
+                    boolean connectorAtStart;
+                    if (meshAdapter.isNodeOf(leftLine.get(0), bridgeConnector)) {
+                        connectorAtStart = true;
+                    } else if (meshAdapter.isNodeOf(leftLine.get(leftLine.size() - 1), bridgeConnector)) {
+                        connectorAtStart = false;
+                    } else {
+                        continue;
+                    }
+                    createRamp(mapWay.getOsmId(), meshAdapter.projectNodes(leftLine), true, connectorAtStart, meshAdapter);
+                    createRamp(mapWay.getOsmId(), meshAdapter.projectNodes(rightLine), false, connectorAtStart, meshAdapter);
+                }
+            }
         }
-        //bridge heads need clipped ways
-        // Ramp. The polygon of the approach road isType primary, so exists.
-        /*18.11.26 SceneryWayObject wayAtNode = getConnectedRoad(getStartNode());
-        startHead = null;//9.3.26 new BridgeHead(this, getStartNode(), wayAtNode,getStartConnector());
-        wayAtNode = getConnectedRoad(getEndNode());
-        endHead = null;//9.3.26 new BridgeHead(this, getEndNode(), wayAtNode,getEndConnector());
-
-        gap = closeBridgeGap();
-        startHead.ramp0 = new BridgeSideRamp("BridgeSideRamp", startHead, GRASS, this/*roadorrailway* /.mapWay.getStartNode(), true);
-        startHead.ramp0.name = "ramp0";
-        startHead.ramp1 = new BridgeSideRamp("BridgeSideRamp", startHead, GRASS, this/*roadorrailway* /.mapWay.getStartNode(), false);
-        startHead.ramp1.name = "ramp1";
-        endHead.ramp0 = new BridgeSideRamp("BridgeSideRamp", endHead, GRASS, this/*roadorrailway* /.mapWay.getEndNode(), true);
-        endHead.ramp0.name = "ramp2";
-        endHead.ramp1 = new BridgeSideRamp("BridgeSideRamp", endHead, GRASS, this/*roadorrailway* /.mapWay.getEndNode(), false);
-        endHead.ramp1.name = "ramp3";*/
     }
+
+    /**
+     * Ramp along the left/right outline (in way direction) of a way polygon.
+     */
+    private static void createRamp(long osmWayId, List<Coordinate> outline, boolean leftOutline, boolean connectorAtStart, ProjectedMeshAdapter meshAdapter) throws MeshInconsistencyException {
+        // ramp line starts at the bridge connector
+        List<Coordinate> line = new ArrayList<>(outline);
+        if (!connectorAtStart) {
+            Collections.reverse(line);
+        }
+        // the outside of the left outline is left in way direction, so right in reversed direction
+        boolean left = leftOutline == connectorAtStart;
+        double fullWidth = BRIDGE_ELEVATION * RAMP_SLOPE;
+        List<Coordinate> rampLine = JtsUtil.truncateLine(line, RAMP_LENGTH);
+        // a way shorter than RAMP_LENGTH cuts off the ramp before it narrows to 0
+        double endWidth = Math.max(0, fullWidth * (1 - JtsUtil.createLineFromCoordinates(rampLine).getLength() / RAMP_LENGTH));
+
+        for (MeshFillCandidate candidate : SceneryMesh.createStripCandidatesAlongLine(rampLine, left, fullWidth, endWidth)) {
+            List<Coordinate> coordinates = Arrays.asList(candidate.polygon.getCoordinates());
+            List<MeshPolygon> areasToAdjust = meshAdapter.findAreaIntersections(coordinates);
+            List<MeshPolygon> waysToRespect = meshAdapter.findWayIntersections(coordinates);
+            List<List<Coordinate>> polygons = SceneryAreaObject.clipToWays(osmWayId, candidate.polygon, waysToRespect, meshAdapter.projection);
+            log.debug("Adding {} ramp of way {} with {} polygon(s)", left ? "left" : "right", osmWayId, polygons.size());
+            meshAdapter.registerArea(osmWayId, MeshPolygonType.AREA, polygons, null, areasToAdjust);
+        }
+    }
+
+    // Old (pre DB) ramp handling with BridgeHead/BridgeSideRamp:
+    //bridge heads need clipped ways
+    // Ramp. The polygon of the approach road isType primary, so exists.
+    /*18.11.26 SceneryWayObject wayAtNode = getConnectedRoad(getStartNode());
+    startHead = null;//9.3.26 new BridgeHead(this, getStartNode(), wayAtNode,getStartConnector());
+    wayAtNode = getConnectedRoad(getEndNode());
+    endHead = null;//9.3.26 new BridgeHead(this, getEndNode(), wayAtNode,getEndConnector());
+
+    gap = closeBridgeGap();
+    startHead.ramp0 = new BridgeSideRamp("BridgeSideRamp", startHead, GRASS, this/*roadorrailway* /.mapWay.getStartNode(), true);
+    startHead.ramp0.name = "ramp0";
+    startHead.ramp1 = new BridgeSideRamp("BridgeSideRamp", startHead, GRASS, this/*roadorrailway* /.mapWay.getStartNode(), false);
+    startHead.ramp1.name = "ramp1";
+    endHead.ramp0 = new BridgeSideRamp("BridgeSideRamp", endHead, GRASS, this/*roadorrailway* /.mapWay.getEndNode(), true);
+    endHead.ramp0.name = "ramp2";
+    endHead.ramp1 = new BridgeSideRamp("BridgeSideRamp", endHead, GRASS, this/*roadorrailway* /.mapWay.getEndNode(), false);
+    endHead.ramp1.name = "ramp3";*/
 
     /*@Override
     public GroundState getGroundState() {

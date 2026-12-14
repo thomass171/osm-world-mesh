@@ -60,6 +60,14 @@ public class SceneryMeshTest {
         assertEquals(60.0, polygon.getArea(), 0.0001);
         // no duplicate coordinate at the tip: 3 line points + 2 offset points + closing point
         assertEquals(6, polygon.getExteriorRing().getNumPoints());
+
+        // right side of a line with only two points, so the offset line is a single point
+        candidates = SceneryMesh.createStripCandidatesAlongLine(List.of(new Coordinate(0, 0), new Coordinate(20, 0)), false, 6, 0);
+        assertEquals(1, candidates.size());
+        polygon = candidates.get(0).polygon;
+        TestUtil.assertValidCCW(polygon);
+        assertEquals(60.0, polygon.getArea(), 0.0001);
+        assertEquals(-6.0, polygon.getEnvelopeInternal().getMinY(), 0.0001);
     }
 
     /**

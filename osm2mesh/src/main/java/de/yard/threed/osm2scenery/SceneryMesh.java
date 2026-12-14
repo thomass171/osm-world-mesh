@@ -945,11 +945,11 @@ public class SceneryMesh {
         }
         List<Coordinate> offsetLine = createOffsetLine(line, left, startWidth, endWidth);
 
-        // no duplicate coordinate where the width is 0 (e.g. tip of a wedge)
-        if (offsetLine.get(offsetLine.size() - 1).equals2D(line.get(line.size() - 1))) {
+        // no duplicate coordinate where the width is 0 (e.g. tip of a wedge). With tolerance for rounding issues.
+        if (offsetLine.get(offsetLine.size() - 1).distance(line.get(line.size() - 1)) < SAME_POINT_TOLERANCE) {
             offsetLine.remove(offsetLine.size() - 1);
         }
-        if (!offsetLine.isEmpty() && offsetLine.get(0).equals2D(line.get(0))) {
+        if (!offsetLine.isEmpty() && offsetLine.get(0).distance(line.get(0)) < SAME_POINT_TOLERANCE) {
             offsetLine.remove(0);
         }
         // like a way area: right outline forward, left outline backward, so the polygon is CCW
@@ -967,6 +967,8 @@ public class SceneryMesh {
 
     // Limits the offset at sharp bends to this multiple of the width
     private static final double MAX_MITER_FACTOR = 2.0;
+    // For offset points considered identical to their line point
+    private static final double SAME_POINT_TOLERANCE = 1e-6;
 
     /**
      * The line moved to the left/right by the interpolated width. Every point is moved along the averaged normal of

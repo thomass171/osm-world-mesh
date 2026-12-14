@@ -7,6 +7,7 @@ public enum MeshPolygonType {
     // AREA is used for areas that are not ways, e.g. water?, landuse, farmland, forest, etc.
     // main property of an area is that it can be resized/split/cut for making play for a way.
     // Not for buildings, which cannot/shouldn't be split. But for farmland, forest, etc. which can be split by a way.
+    // Also for supplements (e.g. bridge ramps), which have the osmId of the OSM element they belong to.
     AREA(101),
     BUILDING(102),
     CONNECTOR(200),

@@ -115,7 +115,7 @@ or none. Overlaps with other areas are checked later, and the candidate is not y
 ### Standard case
 * Every point `p[i]` of the line is moved to the requested side by the width at that point. The width is
   interpolated by distance along the line from `startWidth` to `endWidth`, so a width of 0 at one end
-  results in a wedge like the existing `BridgeSideRamp`.
+  results in a wedge like a bridge ramp (see 'Bridge ramps').
 * The direction is the normal of the adjacent segment at the line ends, and the averaged normal of both adjacent
   segments (miter join) at inner points. At sharp bends the miter is limited to 2 × width.
 * The ring of the polygon is the line from start to end and back along the offset line (`p0..pn, qn..q0`).
@@ -147,6 +147,29 @@ and on the requested side of the line) was tried, but didn't appear to be a good
 For a closed line there is no candidate either, because the strip would be a polygon with a hole.
 
 ![Tight curve](docs/images/SceneryMeshTest/strip-tight-curve.svg)
+
+## Bridge ramps
+`Bridge.createSupplements()` creates the left and right ramp (embankment) along each way approaching a bridge.
+It is called via `WayModule.createSupplements()` after a way has been added (see `OsmService.processMapData()`).
+
+* Only ways that are no bridge themselves and have a `BRIDGE_CONNECTOR` at their start or end node get ramps.
+  Of the polygons of such a way only the one touching the bridge connector is used. Nodes are compared in
+  projected coordinates with a tolerance of 1cm, because nodes unprojected separately differ slightly.
+* The ramp lines are the left and right outline of that way polygon (`MeshPolygonHelper.getLeftLineOfWay()`/
+  `getRightLineOfWay()`), starting at the bridge connector and truncated to `RAMP_LENGTH` (20m).
+* Each ramp is a strip from `createStripCandidatesAlongLine()` on the outer side of the outline. It has its full
+  width `BRIDGE_ELEVATION` × `RAMP_SLOPE` (7m × 1.5 = 10.5m) at the bridge connector and narrows to 0 at
+  `RAMP_LENGTH`. On a shorter way it is cut off before. The bridge elevation is fixed for now, because elevation
+  isn't available yet.
+* Ramps are persisted like areas: Type `AREA`, clipped to existing ways and connectors
+  (`SceneryAreaObject.clipToWays()`), and existing areas they overlap are adjusted. Later ways might split them.
+  But they have the osmId of the approach way, so `MeshService.deletePolygon()` removes them together with the
+  way when it is rebuilt. They can be told apart from the way polygon by their type (`AREA` vs. `WAY`).
+* When creating a ramp fails (e.g. overlapping a building or completely covered by ways), it is recorded as
+  failure of the way. The way itself is already persisted then.
+
+Test case is `AbstractWayModuleTest.testBridge23245301InDesdorf()`: The K41 bridge over the A61 with its two
+approach ways in all orders of processing.
 
 # Modules
 ## osm2mesh

@@ -110,7 +110,7 @@ public abstract class SceneryModule {
      * 8.12.26 Should be called after the TX for creating the main way, so the way perists event though
      * a supplement failed.
      */
-    public /*List<ScenerySupplementAreaObject>*/void  createSupplements(MapWay mapway) {
+    public /*List<ScenerySupplementAreaObject>*/void  createSupplements(MapWay mapway) throws MeshInconsistencyException {
         //return null;
     }
 }

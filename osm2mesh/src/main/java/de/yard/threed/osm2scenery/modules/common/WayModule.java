@@ -169,7 +169,7 @@ public abstract class WayModule extends SceneryModule {
     }
 
     @Override
-    public /*List<ScenerySupplementAreaObject>*/void createSupplements(MapWay mapway) {
+    public /*List<ScenerySupplementAreaObject>*/void createSupplements(MapWay mapway) throws MeshInconsistencyException {
         /*List<ScenerySupplementAreaObject> supplements = new ArrayList<>();
         for (Bridge bridge : SceneryContext.getInstance().bridges.values()) {*/
         Bridge.createSupplements(mapway, wayProjectedMeshAdapter);

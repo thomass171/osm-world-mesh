@@ -128,6 +128,24 @@ public class JtsUtilTest {
     }
 
     @Test
+    public void testTruncateLine() {
+        List<Coordinate> line = List.of(new Coordinate(0, 0), new Coordinate(10, 0), new Coordinate(10, 10));
+
+        // end point interpolated within the second segment
+        List<Coordinate> truncated = JtsUtil.truncateLine(line, 15);
+        assertEquals(3, truncated.size());
+        TestUtil.assertCoordinate("end", new Coordinate(10, 5), truncated.get(2), 1e-9);
+
+        // exactly at a node: no extra point
+        truncated = JtsUtil.truncateLine(line, 10);
+        assertEquals(2, truncated.size());
+        TestUtil.assertCoordinate("end", new Coordinate(10, 0), truncated.get(1), 1e-9);
+
+        // line shorter than length: whole line
+        assertEquals(line, JtsUtil.truncateLine(line, 100));
+    }
+
+    @Test
     public void testGetLeftNormal() {
         // east -> north, north -> west, west -> south, south -> east
         TestUtil.assertVector2(0, 1, JtsUtil.getLeftNormal(new Coordinate(0, 0), new Coordinate(10, 0)));

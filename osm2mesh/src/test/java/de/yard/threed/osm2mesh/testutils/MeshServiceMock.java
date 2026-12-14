@@ -109,14 +109,13 @@ public class MeshServiceMock implements MeshServiceFacade {
 
     @Override
     public List<? extends MeshPolygon> getPolygons(long osmNodeId) {
+        List<MeshPolygon> result = new ArrayList<>();
         for (MeshPolygon p : polygons) {
-            //if (p instanceof MeshWayConnector meshWayConnector) {
             if (p.getOsmId() == osmNodeId) {
-                return List.of(p);
+                result.add(p);
             }
-            // }
         }
-        return Collections.emptyList();
+        return result;
     }
 
     @Override

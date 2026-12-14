@@ -8,6 +8,7 @@ import de.yard.threed.osm2graph.osm.SceneryProjection;
 import de.yard.threed.osm2scenery.MeshServiceFacade;
 import de.yard.threed.osm2scenery.polygon20.MeshInconsistencyException;
 import de.yard.threed.osm2scenery.polygon20.MeshPolygon;
+import de.yard.threed.osm2scenery.polygon20.MeshPolygonNode;
 import de.yard.threed.osm2scenery.polygon20.MeshPolygonType;
 import de.yard.threed.osm2scenery.scenery.*;
 import de.yard.threed.osm2scenery.util.CoordinatePair;
@@ -25,6 +26,8 @@ import java.util.Map;
  */
 @Slf4j
 public class ProjectedMeshAdapter implements SceneryObjectComponent {
+    // in meter
+    private static final double SAME_NODE_TOLERANCE = 0.01;
     // 19.8.26 Moved here from TerrainMesh
     String meshName;
     public MeshServiceFacade meshService;
@@ -109,6 +112,32 @@ public class ProjectedMeshAdapter implements SceneryObjectComponent {
         }
         TerrainMesh tm = meshService.addArea(meshName, osmNodeId, type, geoPolygons, landClass, areasToAdjust);
 
+    }
+
+    /**
+     * The opposite direction of the register methods: Projected coordinates of mesh nodes, e.g. of a line of a way polygon.
+     */
+    public List<Coordinate> projectNodes(List<? extends MeshPolygonNode> nodes) {
+        List<Coordinate> result = new ArrayList<>();
+        for (MeshPolygonNode n : nodes) {
+            result.add(projection.project(n.getMeshNode().getGeoCoordinate()));
+        }
+        return result;
+    }
+
+    /**
+     * Whether the node (at least its location) is a node of the polygon.
+     * Compared in projected coordinates with a tolerance, because nodes unprojected separately
+     * differ slightly (more than JtsUtil.isSameLocation() tolerates).
+     */
+    public boolean isNodeOf(MeshPolygonNode node, MeshPolygon polygon) {
+        Coordinate c = projection.project(node.getMeshNode().getGeoCoordinate());
+        for (MeshPolygonNode n : polygon.getPolygonNodes()) {
+            if (c.distance(projection.project(n.getMeshNode().getGeoCoordinate())) < SAME_NODE_TOLERANCE) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
