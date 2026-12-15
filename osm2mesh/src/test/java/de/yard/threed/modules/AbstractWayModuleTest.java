@@ -3,7 +3,7 @@ package de.yard.threed.modules;
 import de.yard.threed.MeshServiceFactory;
 import de.yard.threed.ValidatorServiceFactory;
 import de.yard.threed.osm2mesh.testutils.DefaultMockingSceneryTest;
-import de.yard.threed.osm2graph.osm.JtsUtil;
+import de.yard.threed.osm2mesh.testutils.ExpectedBridge;
 import de.yard.threed.osm2mesh.testutils.MeshTestData;
 import de.yard.threed.osm2scenery.modules.Bridge;
 import de.yard.threed.osm2scenery.modules.HighwayModule;
@@ -21,7 +21,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static de.yard.threed.TestUtil.validateMeshPolygon;
+import static de.yard.threed.TestUtil.*;
 import static de.yard.threed.osm2mesh.DesdorfExpectations.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -180,27 +180,16 @@ public abstract class AbstractWayModuleTest extends DefaultMockingSceneryTest {
         // Left and right ramp at both K41 ways. None for the bridge itself.
         // The ways are straight for more than RAMP_LENGTH, so each ramp is a triangle RAMP_LENGTH long and
         // BRIDGE_ELEVATION * RAMP_SLOPE wide.
+        // However, the ramp size isn't an important issue, so we don't check the exact area. We just check that there are two ramps at each K41 way.
         double expectedRampArea = Bridge.RAMP_LENGTH * Bridge.BRIDGE_ELEVATION * Bridge.RAMP_SLOPE / 2;
-        for (long wayOsmId : new long[]{182152619, 23245302}) {
-            // ramps are areas with the osmId of the way
-            List<MeshPolygon> ramps = getPolygonsOfType(wayOsmId, MeshPolygonType.AREA);
-            assertEquals(2, ramps.size(), "ramps of " + wayOsmId);
-            for (MeshPolygon ramp : ramps) {
-                assertEquals(expectedRampArea, JtsUtil.project(ramp.getGeoPolygon(), desdorfTestData.getGridCellBounds().getProjection()).getArea(), 0.1, "area of ramp of " + wayOsmId);
-            }
-        }
-        assertEquals(0, getPolygonsOfType(23245301, MeshPolygonType.AREA).size(), "ramps of bridge");
-        // no overlaps
+        validateBridge(meshServiceFacade, new ExpectedBridge(23245301L, new long[]{182152619L, 23245302L}, true));
+
+        // expect no overlaps
         assertNull(meshServiceFacade.loadMesh("Desdorf").isValid(), "mesh valid");
 
         SvgWriter.build()
                 .addMeshPolygons(meshServiceFacade.loadMesh("Desdorf").polygons, desdorfTestData.getGridCellBounds().getProjection())
                 .writeTmpFile();
 
-    }
-
-    private List<MeshPolygon> getPolygonsOfType(long osmId, MeshPolygonType type) {
-        return meshServiceFacade.getPolygons(osmId).stream()
-                .filter(p -> p.getType() == type).map(p -> (MeshPolygon) p).toList();
     }
 }

@@ -44,4 +44,11 @@ public class MeshPolygonHelper {
         }
         return null;
     }
+
+    public static List<MeshPolygon> getPolygonsOfType(List<? extends MeshPolygon> polygons, MeshPolygonType type) {
+        return polygons.stream()
+                .filter(p -> p.getType() == type)
+                .map(p -> (MeshPolygon) p)
+                .toList();
+    }
 }

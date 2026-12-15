@@ -236,8 +236,8 @@ public class OsmService {
                     for (Polygon p : invalidPolygons) {
                         svgWriter = svgWriter.addPolygon(p, "red");
                     }
-                    // writing to a file isn't helpful (docker)
-                    //svgWriter.writeTmpFile("invalid-polygon-" + e.osmId);
+                    // writing to a file isn't helpful due to docker test container? Really? We should be able to see the file in the target directory.
+                    svgWriter.writeTmpFile("invalid-polygon-" + e.osmId);
                     log.error("MeshInconsistencyException for OSM way {} with {} invalid polygons", mapWay.getOsmId(), invalidPolygons.size(), e);
                     results.failures.add(meshService.addFailure(meshName, e.getMessage(), OsmUtil.buildHRef(mapWay.getOsmId()),
                             // unproject might fail again because the polygon is invalid. So better rely on the SVG for now. We might however project

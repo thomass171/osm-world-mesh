@@ -9,17 +9,16 @@ import de.yard.threed.core.Vector2;
 import de.yard.threed.core.testutil.TestUtils;
 import de.yard.threed.graph.Graph;
 import de.yard.threed.osm2graph.osm.VertexData;
+import de.yard.threed.osm2mesh.testutils.ExpectedBridge;
 import de.yard.threed.osm2mesh.testutils.ExpectedMeshNodePair;
 import de.yard.threed.osm2mesh.testutils.ExpectedMeshPolygon;
+import de.yard.threed.osm2scenery.MeshServiceFacade;
 import de.yard.threed.osm2scenery.SceneryContext;
 import de.yard.threed.osm2scenery.SceneryMesh;
 import de.yard.threed.osm2scenery.SceneryObjectList;
 import de.yard.threed.osm2scenery.elevation.EleConnectorGroup;
 import de.yard.threed.osm2scenery.elevation.EleConnectorGroupSet;
-import de.yard.threed.osm2scenery.polygon20.MeshInconsistencyException;
-import de.yard.threed.osm2scenery.polygon20.MeshNode;
-import de.yard.threed.osm2scenery.polygon20.MeshPolygon;
-import de.yard.threed.osm2scenery.polygon20.MeshPolygonOld;
+import de.yard.threed.osm2scenery.polygon20.*;
 import de.yard.threed.osm2scenery.scenery.ScenerySupplementAreaObject;
 import de.yard.threed.osm2scenery.scenery.SceneryWayConnector;
 import de.yard.threed.osm2scenery.scenery.TerrainMesh;
@@ -37,6 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static de.yard.threed.osm2graph.osm.OsmUtil.toVector2;
+import static de.yard.threed.osm2scenery.polygon20.MeshPolygonHelper.getPolygonsOfType;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -307,5 +307,28 @@ public class TestUtil {
             assertEquals(emnp.expectedRight, pair.getFirst(), "right of " + emnp);
         }
         //TODO assertEquals(0, p.getNodePairs().size());
+    }
+
+    /**
+     * Validates the ramps (AREA polygons with the osmId of the way) of a bridge approach.
+     * The order of ramps isn't defined.
+     */
+    public static void validateBridge(MeshServiceFacade meshServiceFacade, ExpectedBridge expectedBridge) {
+        String label = "ramps of " + expectedBridge.osmId;
+
+        for (long wayOsmId : expectedBridge.approachOsmIds) {
+            List<? extends MeshPolygon> allApproachPolygons= meshServiceFacade.getPolygons(wayOsmId);
+            // we should have at least way polygons
+            assertTrue(allApproachPolygons.size() > 0, "polygons of way " + wayOsmId);
+
+            List<MeshPolygon> ramps = getPolygonsOfType(allApproachPolygons, MeshPolygonType.AREA);
+            if (expectedBridge.withRamps) {
+                assertEquals(2, ramps.size(), label);
+            } else {
+                assertEquals(0, ramps.size(), label);
+            }
+        }
+        // bridge itself has no ramp and no own polygon
+        assertEquals(0, meshServiceFacade.getPolygons(expectedBridge.osmId).size(), "ramps of bridge");
     }
 }

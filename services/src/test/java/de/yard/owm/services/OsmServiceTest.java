@@ -313,9 +313,12 @@ public class OsmServiceTest extends AbstractSceneryTest {
         // Bridge across A61.
         terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 313410100L, 1);
 
-        // Path bridge across 'Erftflutkanal'.
+        // Path bridge across 'Erftflutkanal' with two approaches.
         terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 759224871L, 1);
-
+       /*TODO fix oversize connector 59206675 terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 7954761L, 1);
+        terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 8076254L, 1);
+        validateBridge(getMeshServiceFactory().createMeshService(), new ExpectedBridge(759224871L, new long[]{7954761, 8076254}, false));
+*/
         terrainMesh.writeToSvg();
     }
 
