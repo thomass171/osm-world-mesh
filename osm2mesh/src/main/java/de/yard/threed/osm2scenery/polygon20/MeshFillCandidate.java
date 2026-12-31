@@ -80,7 +80,8 @@ public class MeshFillCandidate {
             msc.newcoors.add(targetLine.getCoordinates()[targetC0]);
             msc.newcoors.add(targetLine.getCoordinates()[targetC1]);
             //MeshLine[] split = terrainMesh.split(targetLine, targetC0, targetC1);
-            MeshLine[] split = terrainMesh.split(msc);
+            Util.nomore();
+            /*15.12.26 MeshLine[] split = terrainMesh.split(msc);
             // die Lines werden CCW abgelegt
             lines = new ArrayList<>();
             leftIndicator = new ArrayList<>();
@@ -98,7 +99,7 @@ public class MeshFillCandidate {
             leftIndicator.add(true);
 
             lines.add(wayLine);
-            leftIndicator.add(false);
+            leftIndicator.add(false);*/
 
         } else {
             log.error("mesh fill:not yet");

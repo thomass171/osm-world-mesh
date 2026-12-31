@@ -345,7 +345,7 @@ public class Area extends AbstractArea {
      * Hier ermitteln ist zwar schick, aber auch anfällig für Fehler (z.B. Rundungsfehler?) und nicht bedachte Konstellationen. Reinstecken ist zuverlaessiger.
      * Man denke nur an Bridges. Aber die verwenden das hier gar nicht!
      */
-    public static void addAreaToTerrainMesh(Area abstractArea, SceneryFlatObject parent, List<AreaSeam> areaSeams, TerrainMesh tm) {
+   /*15.12.26  public static void addAreaToTerrainMesh(Area abstractArea, SceneryFlatObject parent, List<AreaSeam> areaSeams, TerrainMesh tm) {
 
         Polygon polygonOfArea = abstractArea.getPolygon(tm);
         List<MeshLine> existingShares = new ArrayList();
@@ -413,7 +413,7 @@ public class Area extends AbstractArea {
                 MeshLine shared = splitresult[commomCandidate.commonsegment];
 
                 AreaSeam areaSeam = new AreaSeam(null, null);
-                areaSeam.shareCandidate = JtsUtil.createLine(shared/*splitresult[sharedindex]*/.getCoordinates());
+                areaSeam.shareCandidate = JtsUtil.createLine(shared/*splitresult[sharedindex]* /.getCoordinates());
                 //das ist ja nicht nur ein Candidate, sondern existiert auch schon im Mesh.
                 areaSeam.meshLine = shared;//splitresult[sharedindex];
                 areaSeams.add(areaSeam);
@@ -425,7 +425,7 @@ public class Area extends AbstractArea {
             //newsegments sind die, die neu im Mesh angelegt werden müssen.
             List<LineString> newsegments = new ArrayList<>();
             for (LineString segment : segments) {
-                LineString shareCandidate = /*JtsUtil.createLineFromCoordinates(adjacentmapareas.get(adjacent.maparea));*/                areaSeam.shareCandidate;
+                LineString shareCandidate = /*JtsUtil.createLineFromCoordinates(adjacentmapareas.get(adjacent.maparea));* /                areaSeam.shareCandidate;
                 int[] common = JtsUtil.findCommon(segment, shareCandidate);
                 if (common != null) {
                     LineString[] splitted = JtsUtil.removeCoordinatesFromLine(lineWithoutBoundary, common);
@@ -474,8 +474,8 @@ public class Area extends AbstractArea {
             tm.createMeshPolygon(segments, existingShares, polygonOfArea, abstractArea);
         } catch (MeshInconsistencyException e) {
             throw new RuntimeException(e);
-        }*/
-    }
+        }* /
+    }*/
 
 
 

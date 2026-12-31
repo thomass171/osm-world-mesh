@@ -152,7 +152,7 @@ public class SvgWriter {
                 return dir.resolve("tmp");
             }
         }
-        throw new RuntimeException("project home tmp dir not found");
+        throw new RuntimeException("project home tmp dir not found with workingDir " + workingDir);
     }
 
     private void buildContent() {
@@ -211,7 +211,9 @@ public class SvgWriter {
         int y1 = -(int) ((offset.y + from.y) * scale);
         int x2 = (int) ((offset.x + to.x) * scale);
         int y2 = -(int) ((offset.y + to.y) * scale);
-        String svg = " <line x1=\"" + x1 + "\" y1=\"" + y1 + "\" x2=\"" + x2 + "\" y2=\"" + y2 + "\" stroke=\"" + color + "\"/>\n";
+        // keep stroke width constant when scaling
+        String vectorEffect = "vector-effect=\"non-scaling-stroke\"";
+        String svg = " <line x1=\"" + x1 + "\" y1=\"" + y1 + "\" x2=\"" + x2 + "\" y2=\"" + y2 + "\" stroke=\"" + color + "\" " + vectorEffect + "/>\n";
         int tx = x1 + (x2 - x1) / 2;
         int ty = y1 + (y2 - y1) / 2;
         // line label

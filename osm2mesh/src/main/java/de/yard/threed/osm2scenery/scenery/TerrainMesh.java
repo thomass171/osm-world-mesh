@@ -48,7 +48,7 @@ import java.util.stream.Collectors;
 public class TerrainMesh {
     public static MeshFactory meshFactoryInstance = null;
     //static TerrainMesh instance;
-    public int errorCounter = 0;
+    //15.12.26 public int errorCounter = 0;
     private GridCellBounds gridCellBounds;
     public List<MeshNode> points = new ArrayList();
     public List<MeshPolygon> polygons = new ArrayList();
@@ -60,7 +60,7 @@ public class TerrainMesh {
     int step = 0;
     //so einer kann nicht mehr valid sein
     // 2.5.24 aren't hasDuplicates and warnings deprecated here?
-    private boolean hasDuplicates = false;
+    //15.12.26 private boolean hasDuplicates = false;
     public List<String> warnings = new ArrayList<>();
     public String meshName;
 
@@ -80,7 +80,8 @@ public class TerrainMesh {
             Polygon boundary = gridCellBounds.getProjectedBoundaryPolygon();
 
             Coordinate[] coors = boundary.getCoordinates();
-            for (int i = 0; i < coors.length; i++) {
+            Util.nomore();
+           /*15.12.26  for (int i = 0; i < coors.length; i++) {
                 if (i < coors.length - 1) {
                     registerPoint(coors[i]);
                 }
@@ -94,7 +95,7 @@ public class TerrainMesh {
                 }
                 //bei Boundary kann es immr mal bei nur zwei bleiben
                 knowntwoedger.add(i);
-            }
+            }*/
         }
         //lastboundaryindex = lines.size() - 1;
         step = 1;
@@ -207,7 +208,7 @@ public class TerrainMesh {
      * @param area
      * @return
      */
-    public MeshPolygonOld getPolygon(MeshLine startline, MeshArea/*AbstractArea/*SceneryFlatObject*/ area) throws MeshInconsistencyException {
+    /*15.12.26  public MeshPolygonOld getPolygon(MeshLine startline, MeshArea/*AbstractArea/*SceneryFlatObject* / area) throws MeshInconsistencyException {
         if (area == null) {
             log.error("invalid use");
             return null;
@@ -224,9 +225,9 @@ public class TerrainMesh {
             }
         }
         // 2.5.24 by direction instead of area
-        MeshPolygonOld polygon = traversePolygon(startline, /*area*/null, left);
+        MeshPolygonOld polygon = traversePolygon(startline, /*area* / null, left);
         return polygon;
-    }
+    }*/
 
     /**
      * Build a polygon by traversing lines of the mesh. If we know the area, its easier to traverse by that area.
@@ -234,7 +235,7 @@ public class TerrainMesh {
      * 19.4.24: Returns null if no such polygon exists. MeshInconsistencyException is only thrown when there really was an inconsistency(?? is that possible?).
      * a pure outer polygon might be the 'wrong' result of going (C)CW. But difficult to detect.
      */
-    public MeshPolygonOld traversePolygon(MeshLine startline, MeshArea/*AbstractArea/*SceneryFlatObject*/ area, boolean leftOrCCW) throws MeshInconsistencyException {
+    /*15.12.26  public MeshPolygonOld traversePolygon(MeshLine startline, MeshArea/*AbstractArea/*SceneryFlatObject* / area, boolean leftOrCCW) throws MeshInconsistencyException {
         int abortcounter = 0;
         MeshLine line = startline;
         MeshNode next = line.getTo();
@@ -260,7 +261,7 @@ public class TerrainMesh {
                 log.debug("xyz");
                 result.add(line);
                 break;
-            }*/
+            }* /
         } while (line != startline && abortcounter++ < 100);
         if (abortcounter >= 100) {
             log.error("abort");
@@ -268,7 +269,7 @@ public class TerrainMesh {
         }
         // log.debug("found lines:" + result.size());
         return new MeshPolygonOld(result);
-    }
+    }*/
 
     /**
      * Find the line of area that connects at "meshNode" to "origin".
@@ -276,7 +277,7 @@ public class TerrainMesh {
      * 9.9.19: Das ist doch bei Ways so nicht eindeutig wegen innerer Querverbindungen? Oder gibt es sowas nicht?
      * 18.4.24: If we know the area, its easier to find successor by that area. Otherwise we traverse by line angles (left/right).
      */
-    public MeshLine getSuccessor(MeshNode meshNode, MeshArea/*AbstractArea*/ area, boolean left, MeshLine origin) throws MeshInconsistencyException {
+    /*15.12.26 public MeshLine getSuccessor(MeshNode meshNode, MeshArea/*AbstractArea* / area, boolean left, MeshLine origin) throws MeshInconsistencyException {
         List<MeshLine> candidates = new ArrayList();
 
         if (area == null) {
@@ -344,7 +345,7 @@ public class TerrainMesh {
             return null;
         }
         return candidates.get(0);
-    }
+    }*/
 
     private static MeshNode getOpposite(MeshLine line, MeshNode coordinate) {
         if (line.getFrom() == coordinate) {
@@ -468,17 +469,17 @@ public class TerrainMesh {
     /**
      * 5.4.24: Deprecated in favor of registerArea
      */
-    @Deprecated
-    public MeshLine registerLine(LineString line, AbstractArea/*SceneryFlatObject*/ left, AbstractArea/*SceneryFlatObject*/ right) {
+    /*15.12.26 @Deprecated
+    public MeshLine registerLine(LineString line, AbstractArea/*SceneryFlatObject* / left, AbstractArea/*SceneryFlatObject* / right) {
         return registerLine(JtsUtil.toList(line.getCoordinates()), left, right, false, false);
-    }
+    }*/
 
     /**
      * 5.4.24: Deprecated in favor of registerArea
      * 8.4.24: registerArea/Way uses below method
      */
-    @Deprecated
-    public MeshLine registerLine(List<Coordinate> line, AbstractArea/*SceneryFlatObject*/ left, AbstractArea/*SceneryFlatObject*/ right,
+    /*15.12.26 @Deprecated
+    public MeshLine registerLine(List<Coordinate> line, AbstractArea/*SceneryFlatObject* / left, AbstractArea/*SceneryFlatObject* / right,
                                  boolean startOnGrid, boolean endOnGrid) {
         //log.debug("new line with " + line.size() + " coordinates");
         MeshLine meshLine = buildMeshLinesFromList(line).get(0);
@@ -491,10 +492,10 @@ public class TerrainMesh {
         }
         /*2.5.24 no longer fits meshLine.setLeft(left);
         meshLine.setRight(right);*/
-        //return /*lines.get(*/registerLine(meshLine/*, startPoint, endPoint*/);
-        registerLine(meshLine);
+        //return /*lines.get(*/registerLine(meshLine/*, startPoint, endPoint* /);
+        /*registerLine(meshLine);
         return meshLine;
-    }
+    }*/
 
     /**
      * 5.4.24: Deprecated in favor of registerArea
@@ -598,7 +599,7 @@ public class TerrainMesh {
     public void validate() throws MeshInconsistencyException {
         ValidnessFailure validnessFailure = getValidness();
         if (validnessFailure.getMsg() != null) {
-            throw MeshInconsistencyException.forInvalidGeoPolygons(validnessFailure.msg, 0L, validnessFailure.getInvalidGeoPolygons());
+            throw MeshInconsistencyException.forInvalidGeoPolygons(validnessFailure.msg, validnessFailure.osmId, validnessFailure.getInvalidGeoPolygons());
         }
     }
 
@@ -618,7 +619,8 @@ public class TerrainMesh {
             for (MeshPolygon p1 : polygons) {
                 if (p0 != p1 && p0.getType() != MeshPolygonType.BOUNDARY && p1.getType() != MeshPolygonType.BOUNDARY) {
                     if (JtsUtil.overlaps(p0.getGeoPolygon(), p1.getGeoPolygon())) {
-                        return new ValidnessFailure("polygon " + p0 + " overlaps " + p1, List.of(p0.getGeoPolygon(), p1.getGeoPolygon()));
+                        return new ValidnessFailure("polygon " + p0 + " overlaps " + p1, List.of(p0.getGeoPolygon(), p1.getGeoPolygon()),
+                                p0.getOsmId() != null ? p0.getOsmId() : p1.getOsmId());
                     }
                 }
             }
@@ -688,32 +690,37 @@ public class TerrainMesh {
             }
         }*/
 
-        if (hasDuplicates) {
+        /*15.12.26 if (hasDuplicates) {
             return new ValidnessFailure("not valid due to duplicates");
-        }
-        if (errorCounter != 0) {
+        }*/
+       /*15.12.26  if (errorCounter != 0) {
             return new ValidnessFailure("errorCounter=" + errorCounter);
-        }
+        }*/
         // No line might intersect any other line.
         if (!isPreDbStyle()) {
 
             /*TODO  */
         }
-        return new ValidnessFailure(null, new ArrayList<>());
+        // success
+        return new ValidnessFailure(null, new ArrayList<>(), null);
     }
 
     @Getter
     public static class ValidnessFailure {
         String msg = null;
+        // osmId is important for logging, SVG building and reporting.
+        Long osmId = 0L;
         public List<GeoPolygon> invalidGeoPolygons = new ArrayList<>();
 
-        public <E> ValidnessFailure(String msg, List<GeoPolygon> invalidGeoPolygons) {
+        public <E> ValidnessFailure(String msg, List<GeoPolygon> invalidGeoPolygons, Long osmId) {
             this.msg = msg;
             this.invalidGeoPolygons = invalidGeoPolygons;
+            this.osmId = osmId;
         }
 
-        public ValidnessFailure(String msg) {
+        public ValidnessFailure(String msg, Long osmId) {
             this.msg = msg;
+            this.osmId = osmId;
         }
 
         public boolean isValid() {
@@ -738,7 +745,7 @@ public class TerrainMesh {
         return gridCellBounds;
     }
 
-    private List<MeshLine> buildMeshLinesFromList(List<Coordinate> line) {
+    /*15.12.26 private List<MeshLine> buildMeshLinesFromList(List<Coordinate> line) {
         List<MeshLine> meshLines = MeshFactory.buildMeshLines((Coordinate[]) line.toArray(new Coordinate[0]));
         if (isPreDbStyle()) {
             MeshLine meshLine = meshLines.get(0);
@@ -761,9 +768,9 @@ public class TerrainMesh {
         }
         // DB style
         return meshLines;
-    }
+    }*/
 
-    private MeshNode registerPoint(Coordinate coordinate) {
+    /*15.12.26 private MeshNode registerPoint(Coordinate coordinate) {
         int index;
         // check for consistency with large tolerance. 4.9.19: 1->0.2 weil z.B. 161036756 am circle sehr schmal wird.
         if ((index = getPoint(coordinate, 0.2)) != -1) {
@@ -773,7 +780,7 @@ public class TerrainMesh {
         }
         points.add(meshFactoryInstance.buildMeshNode(coordinate));
         return points.get(points.size() - 1);
-    }
+    }*/
 
     /*private int registerLine(MeshLine line) {
         int startPoint, endPoint;
@@ -1125,7 +1132,7 @@ public class TerrainMesh {
      * <p>
      * isValdid() prueft zu umfangreich.
      */
-    public MeshLine[] split(MeshLineSplitCandidate meshLineSplit) {
+    /*15.12.26 public MeshLine[] split(MeshLineSplitCandidate meshLineSplit) {
 
         if (!isPreDbStyle()) {
             Util.notyet();
@@ -1133,7 +1140,7 @@ public class TerrainMesh {
 
         /*if (!isValid(true)) {
             log.error("already invalid");
-        }*/
+        }* /
         MeshLine line = meshLineSplit.meshLineToSplit;
         MeshNode p0 = buildPoint(meshLineSplit, meshLineSplit.from, meshLineSplit.fromIsCoordinate, meshLineSplit.newcoors.get(0));
         // also consider special case when "to" isType the end. Then there will be no mid line.
@@ -1166,7 +1173,7 @@ public class TerrainMesh {
             }
            /* if (!isValid(true)) {
                 log.error("no longer valid");
-            }*/
+            }* /
             return new MeshLine[]{line, lastline};
         }
         boolean toWasFrom = line.getFrom() == line.getTo();
@@ -1205,9 +1212,9 @@ public class TerrainMesh {
         lastline.setRight(line.getRight());
         /*if (!isValid(true)) {
             log.error("no longer valid");
-        }*/
+        }* /
         return new MeshLine[]{line, midline, lastline};
-    }
+    }*/
 
     private List<PointPosition> findPointPositions(List<MeshLine> lineset, Coordinate coor) {
         List<PointPosition> result = new ArrayList<>();
@@ -1246,7 +1253,7 @@ public class TerrainMesh {
         return -1;
     }
 
-    private MeshNode buildPoint(MeshLineSplitCandidate meshLineSplit, int index, boolean isCoordinate, Coordinate c) {
+    /*15.12.26 private MeshNode buildPoint(MeshLineSplitCandidate meshLineSplit, int index, boolean isCoordinate, Coordinate c) {
         if (isCoordinate) {
             int i = getPoint(meshLineSplit.meshLineToSplit.getCoordinates()[index]);
             if (i == -1) {
@@ -1255,13 +1262,13 @@ public class TerrainMesh {
             return points.get(i);
         }
         return registerPoint(c);
-    }
+    }*/
 
     /**
      * Split an existierender Coordinate.
      * Returns two resulting lines. Meistens.
      */
-    public MeshLine[] split(MeshLine line, int coorindex) {
+    /*15.12.26 public MeshLine[] split(MeshLine line, int coorindex) {
         if (coorindex == 0 || coorindex == line.length() - 1) {
             return new MeshLine[]{line};
         }
@@ -1274,13 +1281,13 @@ public class TerrainMesh {
         msc.newcoors.add(line.getCoordinates()[coorindex]);
         MeshLine[] result = split(msc);
         return result;
-    }
+    }*/
 
     /**
      * Split an zwei existierenden Coordinates.
      * Returns three resulting lines, except...
      */
-    public MeshLine[] split(MeshLine line, int coorindex0, int coorindex1) {
+    /*15.12.26 public MeshLine[] split(MeshLine line, int coorindex0, int coorindex1) {
         //erst hinten splitten. CCW
         MeshLine[] secondsplit = split(line, coorindex1);
         MeshLine[] firstsplit = split(line, coorindex0);
@@ -1289,7 +1296,7 @@ public class TerrainMesh {
             return null;
         }
         return new MeshLine[]{firstsplit[0], firstsplit[1], secondsplit[1]};
-    }
+    }*/
 
     /**
      * Returns boundaries that are shared.
@@ -1491,7 +1498,7 @@ public class TerrainMesh {
      * Was will denn der Aufrufer?
      * Das ist zum Fuellen der durch split entstandenen Fortläufigkeit. Naja, das muss sich noch bewähren, weil es nicht zwingend eindeutig ist (z.B. Querverbindungen).
      */
-    public List<MeshLine> findLineOfWay(MeshLine from, MeshNode to, WayArea wayArea, boolean left) {
+    /*15.12.26 public List<MeshLine> findLineOfWay(MeshLine from, MeshNode to, WayArea wayArea, boolean left) {
         List<MeshLine> lines = new ArrayList();
         if (from == null) {
             log.error("invalid usage");
@@ -1504,7 +1511,7 @@ public class TerrainMesh {
         MeshLine line = null;
         while (point != to && cntr++ < 100) {
             try {
-                line = getSuccessor(point, null /*2.5.24wayArea*/, left, line);
+                line = getSuccessor(point, null /*2.5.24wayArea* /, left, line);
             } catch (MeshInconsistencyException e) {
                 throw new RuntimeException(e);
             }
@@ -1521,7 +1528,7 @@ public class TerrainMesh {
         }
         return lines;
 
-    }
+    }*/
 
     public static void validateMeshLine(MeshLine meshLine, List<String> warnings) {
         MeshNode from = meshLine.getFrom();

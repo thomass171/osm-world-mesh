@@ -118,7 +118,7 @@ public class BridgeMeshServiceBridge extends ProjectedMeshAdapter {
     private MeshLine[] splitLineAtRamp(BridgeSideRamp ramp, MeshLine[] connectWayLines, TerrainMesh tm) {
 
         MeshLine[] result;
-        int index = connectWayLines[0].findCoordinate(ramp.backpoint);
+        /*15.12.26 int index = connectWayLines[0].findCoordinate(ramp.backpoint);
         if (index == -1) {
             index = connectWayLines[1].findCoordinate(ramp.backpoint);
             if (index == -1) {
@@ -131,7 +131,8 @@ public class BridgeMeshServiceBridge extends ProjectedMeshAdapter {
         } else {
             result = tm.split(connectWayLines[0], index);
         }
-        return result;
+        return result;*/
+        return null;
     }
 
     /**
@@ -156,7 +157,7 @@ public class BridgeMeshServiceBridge extends ProjectedMeshAdapter {
         //das split Resultat ist wegen der Richtungen nicht eindeutig. Besser am road/backpoint weitermachen
         //und dann die Line des split suchen. Daran dann die beiden anderen Lines der Ramp haengen.
         AbstractArea area = ramp.getArea()[0];
-        for (MeshLine line : roadpoint.getLines()) {
+        /*15.12.26 for (MeshLine line : roadpoint.getLines()) {
             if (line.getTo() == roadpoint && line.getFrom() == backpoint) {
                 if (line.getLeft() == null) {
                     //2.5.24line.setLeft(area);
@@ -181,7 +182,7 @@ public class BridgeMeshServiceBridge extends ProjectedMeshAdapter {
                 }
                 return share;
             }
-        }
+        }*/
         log.error("should not be reached!");
         return null;
     }

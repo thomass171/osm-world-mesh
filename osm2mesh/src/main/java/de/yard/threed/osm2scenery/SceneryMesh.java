@@ -477,7 +477,7 @@ public class SceneryMesh {
         }
     }
 
-    public void createBackground() {
+    /*15.12.26 public void createBackground() {
         //Asbach TerrainMesh.extractBackground();
 
         if (SceneryBuilder.FTR_SMARTBG) {
@@ -521,7 +521,7 @@ public class SceneryMesh {
             return;
         }
         //6.8.19 mal nicht mehr background.createFromRemaining(sceneryObjects);
-    }
+    }*/
 
     /**
      * Return true on success.
@@ -532,7 +532,7 @@ public class SceneryMesh {
      */
     private boolean createBGFillerFromLine(MeshLine meshLine, boolean fromBoundary) {
         //log.debug("found open mesh line " + meshLine);
-        TerrainMesh tm = terrainMesh;
+       /*15.12.26  TerrainMesh tm = terrainMesh;
         boolean left = meshLine.getLeft() == null;
         MeshPolygonOld meshPolygonOld = null;
         try {
@@ -562,7 +562,7 @@ public class SceneryMesh {
         if (msg != null) {
             log.error("not valid: " + msg);
             return false;
-        }
+        }*/
         return true;
     }
 

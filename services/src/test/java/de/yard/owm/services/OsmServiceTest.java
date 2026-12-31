@@ -4,6 +4,7 @@ import de.yard.threed.AbstractSceneryTest;
 import de.yard.threed.MeshServiceFactory;
 import de.yard.threed.ValidatorServiceFactory;
 import de.yard.threed.osm2mesh.DesdorfExpectations;
+import de.yard.threed.osm2mesh.testutils.ExpectedBridge;
 import de.yard.threed.osm2mesh.testutils.MeshTestData;
 import de.yard.owm.services.mesh.MeshService;
 import de.yard.owm.services.osm.OsmService;
@@ -26,6 +27,7 @@ import org.springframework.test.context.web.WebAppConfiguration;
 
 import java.util.List;
 
+import static de.yard.threed.TestUtil.validateBridge;
 import static de.yard.threed.osm2mesh.DesdorfExpectations.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -315,10 +317,10 @@ public class OsmServiceTest extends AbstractSceneryTest {
 
         // Path bridge across 'Erftflutkanal' with two approaches.
         terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 759224871L, 1);
-       /*TODO fix oversize connector 59206675 terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 7954761L, 1);
+       // once we had oversize connector 59206675
+        terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 7954761L, 1);
         terrainMesh = testServices.populateAndLoadMesh("Kenten", kentenTestData.fullMapData, 8076254L, 1);
-        validateBridge(getMeshServiceFactory().createMeshService(), new ExpectedBridge(759224871L, new long[]{7954761, 8076254}, false));
-*/
+        //TODO fix no ramp for small bridgevalidateBridge(getMeshServiceFactory().createMeshService(), new ExpectedBridge(759224871L, new long[]{7954761, 8076254}, false));
         terrainMesh.writeToSvg();
     }
 

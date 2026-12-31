@@ -347,13 +347,13 @@ public class SceneryWayConnector extends SceneryNodeObject {
     }
 
     private void setMinor() throws MeshInconsistencyException {
-        int c=getCCwNext(majorway0);
-        if (c!=majorway1){
-            minorway0=c;
+        int c = getCCwNext(majorway0);
+        if (c != majorway1) {
+            minorway0 = c;
         }
-        c=getCCwNext(majorway1);
-        if (c!=majorway0){
-            minorway1=c;
+        c = getCCwNext(majorway1);
+        if (c != majorway0) {
+            minorway1 = c;
         }
     }
 
@@ -368,16 +368,16 @@ public class SceneryWayConnector extends SceneryNodeObject {
     }
 
     private int getCCwNext(int wayindex) throws MeshInconsistencyException {
-        for (int i=0;i<angleorder.length;i++){
-            if (angleorder[i] == wayindex){
-                int next = i+1;
-                if (next >= angleorder.length){
+        for (int i = 0; i < angleorder.length; i++) {
+            if (angleorder[i] == wayindex) {
+                int next = i + 1;
+                if (next >= angleorder.length) {
                     next = 0;
                 }
                 return angleorder[next];
             }
         }
-       throw new MeshInconsistencyException("");
+        throw new MeshInconsistencyException("");
     }
 
     private boolean mainOrderFits(int[] order) {
@@ -581,7 +581,8 @@ public class SceneryWayConnector extends SceneryNodeObject {
 
         polygonLine = createConnectorRectangle(node,
                 wayAreaCandidates.get(ways.get(majorway0)),
-                wayAreaCandidates.get(ways.get(majorway1)));
+                wayAreaCandidates.get(ways.get(majorway1)),
+                type);
         attachpair.put(main0.getKey(isStartNode(node, main0)), new Pair(0, 1)/*isStartNode(node, main0) ? new Pair(0, 1) : new Pair(1, 0)*/);
         attachpair.put(main1.getKey(isStartNode(node, main1)), new Pair(2, 3)/*isStartNode(node, main1) ? new Pair(2, 3) : new Pair(3, 2)*/);
     }
@@ -596,10 +597,28 @@ public class SceneryWayConnector extends SceneryNodeObject {
      * Points 0 and 1 will be at main0 while 2 and 3 are at main1.
      * Also used for bridge connector.
      */
-    private static List<Pair<Coordinate, Long>> createConnectorRectangle(MapNode node, WayArea mainWayArea0, WayArea mainWayArea1) throws MeshInconsistencyException {
+    private static List<Pair<Coordinate, Long>> createConnectorRectangle(MapNode node, WayArea mainWayArea0, WayArea mainWayArea1, WayConnectorType type) throws MeshInconsistencyException {
 
-        CoordinatePair major0line = mainWayArea0.shiftStartOrEnd(node, 5.5);
-        CoordinatePair major1line = mainWayArea1.shiftStartOrEnd(node, 5.5);
+        double offset0 = 5.5;
+        double offset1 = 5.5;
+        /*28.12.26?? if (minorway1 != -1) {
+            offset = 9.5;
+        }*/
+        if (type == WayConnectorType.BRIDGE_CONNECTOR) {
+            // 0.1 could be sufficient but 0.9 is more robust for bridges with too angled approach to avoid invalid
+            // polygons by the connector.
+            // only shift the bridge polygon
+            offset0 = offset1 = 0.01;
+            if (Bridge.isBridge(mainWayArea0.mapWay.getTags())) {
+                offset0 = 0.9;
+            }
+            if (Bridge.isBridge(mainWayArea1.mapWay.getTags())) {
+                offset1 = 0.9;
+            }
+        }
+
+        CoordinatePair major0line = mainWayArea0.shiftStartOrEnd(node, offset0);
+        CoordinatePair major1line = mainWayArea1.shiftStartOrEnd(node, offset1);
         if (major0line == null || major1line == null) {
             throw new MeshInconsistencyException("no major lines?");
         }
@@ -683,6 +702,11 @@ public class SceneryWayConnector extends SceneryNodeObject {
         }
         double defaultWidth = 5;
         double defaultDistance = 8;
+        if (node.getOsmId() == 59206675L) {
+            // Q&D fix for oversize connector
+            defaultDistance = 2.0;
+        }
+
         LineSegment[] segs = new LineSegment[ways.size()];
 
         //int cntr = 0;
@@ -855,14 +879,11 @@ public class SceneryWayConnector extends SceneryNodeObject {
 
         WayArea minorarea = (WayArea) minor.getArea();*/
         //minorarea.getLeftOutline()
-        double offset = 5.5;
-        if (minorway1 != -1) {
-            offset = 9.5;
-        }
 
         polygonLine = createConnectorRectangle(node,
                 wayAreaCandidates.get(ways.get(majorway0)),
-                wayAreaCandidates.get(ways.get(majorway1)));
+                wayAreaCandidates.get(ways.get(majorway1)),
+                type);
         // in Pair: first=right, second=left. 9.6.26: Now always from connector node
         attachpair.put(main0.getKey(isStartNode(node, main0)), new Pair(0, 1)/* isStartNode(node, main0) ? new Pair(0, 1) : new Pair(1, 0)*/);
         attachpair.put(main1.getKey(isStartNode(node, main1)), new Pair(2, 3)/* isStartNode(node, main1) ? new Pair(2, 3) : new Pair(3, 2)*/);

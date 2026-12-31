@@ -1099,7 +1099,7 @@ class MeshLineData {
         this.left = left;
     }
 
-    List<MeshLine> getLines(TerrainMesh tm) {
+    /*15.12.26 List<MeshLine> getLines(TerrainMesh tm) {
         List<MeshLine> lines = new ArrayList<>();
         lines.add(meshLine);
         if (meshLine.getTo() == to) {
@@ -1109,5 +1109,5 @@ class MeshLineData {
         //left negieren, weil es hier der Indicator für die line ist, im terrain aber indicator fuer die area.
         return tm.findLineOfWay(meshLine, to, wayArea, !left);
 
-    }
+    }*/
 }
